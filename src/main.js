@@ -63,49 +63,15 @@ const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
 const two = (n) => String(n).padStart(2, '0');
 
 /* ---------- small pieces -------------------------------------------------- */
-// the RN monogram: the letters in sea-glass teal over two loose washes, teal and blush,
-// with bled edges like watercolour on cotton paper, and a blush heart between
-function monogram(id, cls = '') {
-  return `<svg class="mono ${cls}" viewBox="0 0 160 124" aria-hidden="true">
-    <defs><filter id="${id}" x="-25%" y="-25%" width="150%" height="150%">
-      <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="11"/>
-      <feDisplacementMap in="SourceGraphic" scale="16"/><feGaussianBlur stdDeviation="1.4"/>
-    </filter></defs>
-    <g class="mono__wash" filter="url(#${id})">
-      <ellipse cx="64" cy="60" rx="42" ry="38" fill="#7FA3A3" opacity=".26"/>
-      <ellipse cx="100" cy="68" rx="34" ry="31" fill="#D9A1A6" opacity=".26"/>
-    </g>
-    <text class="mono__l" x="62" y="83">R</text>
-    <text class="mono__l" x="101" y="83">N</text>
-    <path class="mono__heart" transform="translate(81.5 99)" d="M0 4.2C-7.2-1-4.6-6.8 0-3.1 4.6-6.8 7.2-1 0 4.2Z"/>
-  </svg>`;
-}
+// the RN monogram, painted: sea-glass letters, a hummingbird and lilies (Sosh Media's watercolour)
+const monogram = (id, cls = '') => `<img class="mono ${cls}" src="${BASE}img/take/mono.webp" width="400" height="280" alt="" aria-hidden="true" decoding="async">`;
 // a hairline either side of a small blush heart
 const heart = (cls = '') => `<div class="hr ${cls}" aria-hidden="true"><i></i><svg viewBox="-7 -7 14 14"><path d="M0 4.2C-7.2-1-4.6-6.8 0-3.1 4.6-6.8 7.2-1 0 4.2Z"/></svg><i></i></div>`;
 // the boxed scene tag: SC. 04 | THE INVITATION | TAKE 1
 const tag = (no, name, take = true) => `<p class="tag"><b>${no}</b><span>${esc(name)}</span>${take ? '<span>Take 1</span>' : ''}</p>`;
 
-// a palm frond, drawn once; its blurred shadow drifts over the light sections
-function frond() {
-  const P = (t) => [(1 - t) ** 2 * 620 + 2 * (1 - t) * t * 330 + t * t * 30, 2 * (1 - t) * t * 30 + t * t * 300];
-  const T = (t) => [2 * (1 - t) * (330 - 620) + 2 * t * (30 - 330), 2 * (1 - t) * 30 + 2 * t * (300 - 30)];
-  let d = '';
-  for (let k = 0; k < 30; k++) {
-    const t = 0.03 + k * 0.032, p = P(t), tg = T(t), l = Math.hypot(...tg);
-    const u = [tg[0] / l, tg[1] / l], n = [-u[1], u[0]];
-    for (const s of [1, -1]) {
-      const v = [u[0] * 0.45 + n[0] * s + 0, u[1] * 0.45 + n[1] * s + 0.55];
-      const vl = Math.hypot(...v), dir = [v[0] / vl, v[1] / vl], pp = [-dir[1], dir[0]];
-      const L = 175 * (1 - t * 0.55), w = 8 * (1 - t * 0.4);
-      const m = [p[0] + dir[0] * L * 0.45, p[1] + dir[1] * L * 0.45], tip = [p[0] + dir[0] * L, p[1] + dir[1] * L];
-      d += `M${f(p)}L${f([m[0] + pp[0] * w, m[1] + pp[1] * w])}L${f(tip)}L${f([m[0] - pp[0] * w, m[1] - pp[1] * w])}Z`;
-    }
-  }
-  let rib = '';
-  for (let k = 0; k <= 24; k++) rib += `${k ? 'L' : 'M'}${f(P(k / 24))}`;
-  return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="frond" viewBox="0 0 700 520"><path d="${d}"/><path d="${rib}" fill="none" stroke="currentColor" stroke-width="5"/></symbol></svg>`;
-}
-const shade = (side = 'r') => `<svg class="palmshade palmshade--${side}" aria-hidden="true"><use href="#frond"/></svg>`;
+// breathing shadows: the painted palm frond, cast as a soft shadow that drifts over the paper
+const shade = (side = 'r') => `<img class="palmshade palmshade--${side}" src="${BASE}img/take/frond.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
 
 /* ---------- wax seal, in two halves so it can break ----------------------- */
 function seal(id) {
@@ -203,50 +169,75 @@ function intro() {
   </section>`;
 }
 
+/* ---------- pictures and paint --------------------------------------------- */
+// The photographs and watercolours come from Sosh Media's direction (Draft 2): one roll
+// of film, one painter. Photos have a small and a large cut; widths for srcset.
+const PH = { golden: 1344, table: 1800, sea: 1800, tuberose: 1440, palmlight: 1440, paper: 1440, palms: 1195, verandah: 1800, villa: 1800, mandap: 1800, wcbeach: 1440 };
+const pic = (n, alt, sizes = '100vw') => `<img src="${BASE}img/take/${n}-sm.webp" srcset="${BASE}img/take/${n}-sm.webp 800w, ${BASE}img/take/${n}-lg.webp ${PH[n]}w" sizes="${sizes}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+// a watercolour, painted straight onto the paper (no box): one per screen
+const paint = (n, cls = '') => `<img class="wc wc--${n} ${cls}" src="${BASE}img/take/${n}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" data-wc>`;
+
 /* ---------- scene 04: the invitation, with a countdown to Take 1 ----------- */
 function invitation() {
   const I = W.invitation;
   return `<section class="scn scn--invite" id="invite" aria-labelledby="invite-t">
     ${shade('r')}
     <div class="inv wrap">
-      <figure class="inv__art" data-up="self">
-        <picture>
-          <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/end-hd-m.webp">
-          <img src="${BASE}img/beach/end-hd-d.webp" alt="The invitation in its envelope, lying on the sand at golden hour" loading="lazy" decoding="async">
-        </picture>
+      <figure class="inv__ph ph" data-ph>
+        ${pic('paper', 'The invitation on cotton paper, painted with a hummingbird and tulips, beside jasmine, a ribbon and an old key, in the late sun', '(min-width: 900px) 42vw, 100vw')}
       </figure>
-      <div class="inv__txt" data-up>
-        ${tag('SC. 04', 'The Invitation')}
-        <p class="caps">${esc(I.eyebrow)}</p>
-        <h2 class="h1" id="invite-t">${em(I.title)}</h2>
-        ${I.note.map((p) => `<p class="body inv__note">${esc(p)}</p>`).join('')}
-        <p class="inv__sig">${esc(W.couple.a)} &amp; ${esc(W.couple.b)}</p>
-        <div class="cd" role="timer" aria-label="Time until the first event">
-          ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}
-          <p class="cd__l">${esc(I.countdownLabel)}</p>
+      <div class="inv__txt">
+        ${paint('lily')}
+        <div data-up>
+          ${tag('SC. 04', 'The Invitation')}
+          <p class="caps inv__eye">${esc(I.eyebrow)}</p>
+          <h2 class="h1 h1--xl" id="invite-t">${em(I.title)}</h2>
+          ${I.note.map((p) => `<p class="body inv__note">${esc(p)}</p>`).join('')}
+          <p class="inv__sig">${esc(W.couple.a)} <i>&amp;</i> ${esc(W.couple.b)}</p>
+          <div class="cd" role="timer" aria-label="Time until the first event">
+            ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}
+            <p class="cd__l">${esc(I.countdownLabel)}</p>
+          </div>
         </div>
       </div>
     </div>
   </section>`;
 }
 
+/* ---------- a cut: the sea, letterboxed, with a subtitle -------------------- */
+function interlude() {
+  return `<section class="cut" aria-label="An interlude: the sea">
+    <figure class="cut__ph" data-pan>${pic('sea', 'Sea-glass water running up over warm sand')}</figure>
+    <p class="cut__burn" aria-hidden="true"><span>SC. 04A</span><span>EXT. THE SEA · LATE SUN</span></p>
+    <p class="cut__sub" data-up="self">Two slow days by the sea, with the people who made us who we are.</p>
+  </section>`;
+}
+
 /* ---------- scene 05: the cast -------------------------------------------- */
+// until the couple send their own photos, the strip holds stills from the direction
+const STAND = [['tuberose', 'Hands holding a stem of tuberose'], ['palmlight', 'Palm light on a warm wall'], ['table', 'A long table laid on the sand']];
 function cast() {
   const S = W.story;
+  const frames = S.frames.map((fr, i) => ({ ...fr, n: fr.img || STAND[i][0], alt: fr.caption || STAND[i][1] }));
   return `<section class="scn scn--sand" id="cast" aria-labelledby="cast-t">
     <div class="cast wrap">
-      <div class="cast__txt" data-up>
-        ${tag('SC. 05', 'The Cast')}
-        <h2 class="h1" id="cast-t">${em(S.title)}</h2>
-        <p class="body">${esc(S.intro)}</p>
+      <div class="cast__txt">
+        <header class="cast__head" data-up>
+          ${tag('SC. 05', 'The Cast')}
+          <h2 class="h1 h1--xl" id="cast-t">${em(S.title)}</h2>
+          <p class="body cast__lede">${esc(S.intro)}</p>
+        </header>
+        ${paint('tulips')}
+        <div class="reel" data-up="self">
+          <p class="reel__edge" aria-hidden="true"><span>R&amp;N 400</span><span>▸ 01</span><span>▸ 02</span><span>▸ 03</span></p>
+          <ol class="reel__frames">${frames.map((fr) => `<li class="reel__f">${fr.img ? `<img src="${BASE}img/story/${fr.img}.webp" alt="${esc(fr.alt)}" loading="lazy">` : pic(fr.n, fr.alt, '(min-width: 900px) 14vw, 30vw')}</li>`).join('')}</ol>
+        </div>
+        <ol class="reel__caps" aria-hidden="true">${frames.map((fr, i) => `<li class="label">Frame ${two(i + 1)}${fr.year ? ` · ${esc(fr.year)}` : ''}</li>`).join('')}</ol>
       </div>
-      <ol class="strip" data-up>
-        ${S.frames.map((fr, i) => `<li class="frame">
-          <div class="frame__film"><div class="frame__pic">${fr.img ? `<img src="${BASE}img/story/${fr.img}.webp" alt="${esc(fr.caption || '')}" loading="lazy">` : '<span>Photo<br>to come</span>'}</div></div>
-          <p class="label">Frame ${two(i + 1)}${fr.year ? ` · ${esc(fr.year)}` : ''}</p>
-          ${fr.caption ? `<p class="small">${esc(fr.caption)}</p>` : ''}
-        </li>`).join('')}
-      </ol>
+      <figure class="cast__ph ph" data-ph>
+        ${pic('golden', 'Two people walking hand in hand along the water’s edge at sunset, palms behind them', '(min-width: 900px) 40vw, 100vw')}
+        <figcaption class="label">Fig. 01 · Golden hour</figcaption>
+      </figure>
     </div>
   </section>`;
 }
@@ -259,24 +250,23 @@ const span = (it) => (it.time ? `${it.time}${it.until ? ` – ${it.until}` : ''}
 function call(it) {
   const e = EV[it.event], w = e.wardrobe;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const chips = w ? `<ul class="chips-sw" aria-label="Colours to wear">${w.chips.map((c) => `<li><i style="--c:${c.hex}"></i>${esc(c.name)}</li>`).join('')}</ul>` : '';
+  // costume department swatches: little squares of cloth, named
+  const sw = w ? `<ul class="sw" aria-label="Colours to wear">${w.chips.map((c) => `<li><i style="--c:${c.hex}"></i>${esc(c.name)}</li>`).join('')}</ul>` : '';
   const forbid = w && w.forbid ? `<p class="call__no"><i style="--c:${w.forbid.hex}"></i><span><b>No ${esc(w.forbid.name.toLowerCase())}, please.</b> ${esc(w.forbid.reason)}</span></p>` : '';
   return `<section class="call" id="${e.id}" data-t="${it.time || ''}">
       <h3 class="h2 call__name">${esc(e.name)}</h3>
-      <p class="small call__kick">${esc(e.kicker)}</p>
+      <p class="call__kick">${esc(e.kicker)}${e.alias ? ` · <span>${esc(e.alias)}</span>` : ''}</p>
       <dl class="rows">
         ${row('Call time', `${esc(span(it))}<span class="now" hidden> · Rolling now</span>`)}
         ${row('Location', e.venue ? `${esc(e.venue)}, ${esc(W.venue.name)}` : 'To be confirmed')}
-        ${e.alias ? row('Theme', esc(e.alias)) : ''}
         ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
       </dl>
-      ${w ? `${chips}${forbid}<details class="call__more"><summary>Wardrobe notes</summary><p class="small">${esc(w.detail)}</p></details>` : ''}
+      ${w ? `${sw}${forbid}<details class="call__more"><summary>Wardrobe notes</summary><p>${esc(w.detail)}</p></details>` : ''}
     </section>`;
 }
 
 function sheet(d, i) {
   const wrapDay = !d.items.some((it) => it.event);
-  // the day in order: each event a block of its own; the smaller hours between, as short lines
   let html = '', run = [];
   const flush = () => {
     if (run.length) html += `<ul class="also">${run.map((it) => `<li data-t="${it.time || ''}"><time>${esc(it.time || 'TBC')}</time><span>${esc(it.name)}${it.note ? ` · ${esc(it.note)}` : ''}<span class="now" hidden> · Rolling now</span></span></li>`).join('')}</ul>`;
@@ -287,7 +277,7 @@ function sheet(d, i) {
   return `<article class="sheet${wrapDay ? ' sheet--wrap' : ''}" id="day-${d.iso}" data-iso="${d.iso}" data-up="self">
       <header class="sheet__bar"><b>${wrapDay ? 'Wrap' : 'Call sheet'}</b><span>Day ${two(i + 1)}</span><time datetime="${d.iso}">${sheetDate(d)}</time></header>
       <div class="sheet__body">${html}
-        <a class="link" href="${W.venue.mapsUrl}" target="_blank" rel="noopener">Directions <span aria-hidden="true">→</span></a>
+        ${wrapDay ? '' : `<a class="link" href="${W.venue.mapsUrl}" target="_blank" rel="noopener">Directions <span aria-hidden="true">→</span></a>`}
       </div>
     </article>`;
 }
@@ -298,8 +288,13 @@ function callSheets() {
     <div class="wrap">
       <header class="shead" data-up>
         ${tag('SC. 06', 'Call Sheets')}
-        <h2 class="h1" id="cs-t">Two days <em>in Goa</em></h2>
+        <h2 class="h1 h1--xl" id="cs-t">Two days <em>in Goa</em></h2>
       </header>
+      ${paint('jasmine')}
+      <figure class="pano" data-pano>
+        <div class="pano__ph">${pic('table', 'A long table laid on the sand at dusk: tuberose, candles and cane chairs, the sea behind', '(min-width: 1240px) 1180px, 100vw')}</div>
+        <figcaption class="pano__burn"><span>EXT. BEACH LAWN · DUSK</span><span>DAY 02</span></figcaption>
+      </figure>
       <div class="sheets">${W.days.map(sheet).join('')}</div>
     </div>
   </section>`;
@@ -309,25 +304,27 @@ function callSheets() {
 function goa() {
   const v = W.venue;
   const row = (k, val) => `<div><dt>${k}</dt><dd>${val}</dd></div>`;
-  const air = W.airports.map((a) => `<span class="air"><b>${esc(a.name)} (${a.code})</b> ${a.km} km, ${esc(a.time)} by car · <a href="${a.directions}" target="_blank" rel="noopener">Directions&nbsp;→</a></span>`).join('');
+  const air = W.airports.map((a) => `<span class="air"><b>${esc(a.name)} (${a.code})</b> ${a.km} km, ${esc(a.time)} by car <a href="${a.directions}" target="_blank" rel="noopener">Directions&nbsp;→</a></span>`).join('');
   return `<section class="scn scn--goa" id="goa" aria-labelledby="goa-t">
     <div class="loc">
-      <figure class="loc__art" data-up="self">
-        <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcset="${BASE}img/fest/venue-wide-1280.webp 1280w, ${BASE}img/fest/venue-wide-1920.webp 1920w" sizes="58vw">
-          <img src="${BASE}img/fest/venue-tall-720.webp" srcset="${BASE}img/fest/venue-tall-720.webp 720w, ${BASE}img/fest/venue-tall-1080.webp 1080w" sizes="100vw" alt="${esc(v.name)} at dusk: the pool running down to the sea between palms and lanterns" loading="lazy" decoding="async">
-        </picture>
+      <figure class="loc__ph" data-ph>
+        ${pic('palms', 'Two palms leaning over a quiet beach in the late sun', '(min-width: 900px) 50vw, 100vw')}
+        <figcaption class="label">${esc(v.area)}</figcaption>
       </figure>
-      <div class="loc__txt" data-up>
-        ${tag('SC. 07', 'Location', false)}
-        <h2 class="h1" id="goa-t">${esc(v.name)}, <em>Goa</em></h2>
-        <dl class="rows">
-          ${row('Address', esc(v.area))}
-          ${row('From airport', air)}
-          ${row('Stay', v.stay ? esc(v.stay) : 'Details to follow')}
-          ${row('Pack', 'A light layer for the evening breeze, and sunscreen')}
-        </dl>
-        <a class="link" href="${v.mapsUrl}" target="_blank" rel="noopener">Open in maps</a>
+      <div class="loc__txt">
+        ${paint('frond')}
+        <div data-up>
+          ${tag('SC. 07', 'Location', false)}
+          <h2 class="h1 h1--xl" id="goa-t">${esc(v.name)}, <em>Goa</em></h2>
+          <p class="body loc__line">${esc(v.line)}.</p>
+          <dl class="rows">
+            ${row('Address', esc(v.area))}
+            ${row('From airport', air)}
+            ${row('Stay', v.stay ? esc(v.stay) : 'Details to follow')}
+            ${row('Pack', 'A light layer for the evening breeze, and sunscreen')}
+          </dl>
+          <a class="btn btn--line" href="${v.mapsUrl}" target="_blank" rel="noopener"><span>Open in maps</span></a>
+        </div>
       </div>
     </div>
   </section>`;
@@ -338,12 +335,13 @@ function faq() {
   return `<section class="scn" id="faq" aria-labelledby="faq-t">
     ${shade('r')}
     <div class="wrap faq">
-      <header class="shead" data-up>
+      <header class="faq__head" data-up>
         <p class="tag"><b>FAQ</b><span>Notes for the cast</span></p>
-        <h2 class="h1" id="faq-t">Good to <em>know</em></h2>
+        <h2 class="h1 h1--xl" id="faq-t">Good to <em>know</em></h2>
+        <p class="body faq__lede">Anything else, ask us. We’d rather you asked twice than missed your call.</p>
       </header>
       <div class="faq__list" data-up>
-        ${W.faq.map((q) => `<details class="qa"><summary><span>${esc(q.q)}</span><i aria-hidden="true"></i></summary><p class="body">${esc(q.a)}</p></details>`).join('')}
+        ${W.faq.map((q, i) => `<details class="qa"><summary><b class="qa__n">${two(i + 1)}</b><span>${esc(q.q)}</span><i aria-hidden="true"></i></summary><p class="body">${esc(q.a)}</p></details>`).join('')}
       </div>
     </div>
   </section>`;
@@ -352,28 +350,30 @@ function faq() {
 /* ---------- scene 08: confirm your call time -------------------------------- */
 function rsvp() {
   const R = W.rsvp;
-  return `<section class="scn scn--sand" id="rsvp" aria-labelledby="rsvp-t">
+  return `<section class="scn scn--dune" id="rsvp" aria-labelledby="rsvp-t">
     <div class="wrap rs">
-      <form class="slate" id="rsvp-form" novalidate data-up="self">
-        <i class="slate__sticks" aria-hidden="true"></i>
-        <div class="slate__in">
-          <header class="slate__head"><h2 class="h1" id="rsvp-t">${em(R.title)}</h2><p class="slate__sc" aria-hidden="true">SC.<br>08</p></header>
-          <p class="small slate__by">Kindly reply by ${esc(R.deadline)}. It takes a minute.</p>
+      <header class="rs__head" data-up>
+        ${tag('SC. 08', 'RSVP')}
+        <h2 class="h1 h1--xl" id="rsvp-t">${em(R.title)}</h2>
+        <p class="body rs__by">Kindly reply by <b>${esc(R.deadline)}</b>. It takes a minute, and it helps us set the right number of chairs on the sand.</p>
+      </header>
+      ${paint('hummingbird')}
+      <form class="slip" id="rsvp-form" novalidate data-up="self">
+        <header class="slip__bar"><b>Call time</b><span>Confirmation</span><span class="slip__sc">SC. 08</span></header>
+        <div class="slip__in">
           <div class="reply__body">
-            <div class="slate__two">
-              <label class="fld"><span class="label">Your name</span><input name="name" autocomplete="name" maxlength="120" placeholder="Your full name"></label>
-              <label class="fld fld--n"><span class="label">How many of you</span><input name="guests" inputmode="numeric" pattern="[0-9]*" value="1" maxlength="2"></label>
-            </div>
-            <fieldset class="fld"><legend class="label">Which days</legend>
-              <div class="chips">${R.days.map((d) => `<label class="chip"><input type="checkbox" name="${d.key}"><span><i></i>${esc(d.label)} <b>${esc(d.date)}</b></span></label>`).join('')}</div>
-              <p class="small fld__hint">${R.days.map((d) => `${esc(d.label)}: ${esc(d.what)}`).join(' · ')}</p>
+            <label class="ln"><span class="ln__k">Your name</span><input name="name" autocomplete="name" maxlength="120" placeholder="Your full name"></label>
+            <label class="ln"><span class="ln__k">How many of you</span><input name="guests" inputmode="numeric" pattern="[0-9]*" value="1" maxlength="2"></label>
+            <fieldset class="ln ln--set"><legend class="ln__k">Which days</legend>
+              <div class="ticks">${R.days.map((d) => `<label class="tick"><input type="checkbox" name="${d.key}"><span><i></i><b>${esc(d.label)}</b> ${esc(d.date)}<em>${esc(d.what)}</em></span></label>`).join('')}</div>
             </fieldset>
-            <fieldset class="fld"><legend class="label">Food</legend>
-              <div class="chips">${R.food.map((o) => `<label class="chip chip--round"><input type="radio" name="food" value="${esc(o.value)}"><span><i></i>${esc(o.label)}</span></label>`).join('')}</div>
+            <fieldset class="ln ln--set"><legend class="ln__k">Food</legend>
+              <div class="ticks ticks--row">${R.food.map((o) => `<label class="tick tick--round"><input type="radio" name="food" value="${esc(o.value)}"><span><i></i>${esc(o.label)}</span></label>`).join('')}</div>
             </fieldset>
-            <label class="fld"><span class="label">A note for the couple <em>(optional)</em></span><input name="note" maxlength="1000" placeholder="Write a message, if you like"></label>
+            <label class="ln"><span class="ln__k">A note <em>(optional)</em></span><input name="note" maxlength="1000" placeholder="A line for the couple, if you like"></label>
           </div>
           <div class="reply__done" hidden tabindex="-1">
+            ${paint('lily', 'wc--done')}
             <p class="label">Call time confirmed</p>
             <p class="h2 reply__thanks">${esc(R.wrap)} Thank you, <span class="reply__name"></span>.</p>
             <p class="body">${esc(R.wrapSub)}</p>
@@ -388,21 +388,30 @@ function rsvp() {
 }
 
 /* ---------- scene 09: end credits ------------------------------------------ */
+// set like a film's crawl: the role on the left of a centre line, the name on the right
+const CREDITS = () => [
+  ['Produced by', 'The Dhiris &amp; Jadhav families'],
+  ['On location', `${esc(W.venue.name)}<br>${esc(W.venue.area)}`],
+  ['Principal photography', '26 &amp; 27 February 2027'],
+  ['Wardrobe', 'Yours. See the call sheets'],
+  ['Weather', 'Goa, in February'],
+];
 function credits() {
-  const [lead, ...rest] = W.credits;
-  const cr = (c) => `<div class="cr"><p class="cr__role">${esc(c.role)}</p><p class="cr__name">${c.em ? `<em>${esc(c.name)}</em>` : esc(c.name)}</p></div>`;
   return `<footer class="credits" id="credits" aria-label="End credits">
-    <div class="credits__roll">
-      <div class="cr cr--lead"><p class="cr__role">${esc(lead.role)}</p><p class="cr__name">${esc(lead.name)}</p></div>
-      <div class="credits__row">${rest.map(cr).join('')}</div>
-      <p class="cr__fade">Fade out.</p>
-      <p class="cr__date">26–28 February 2027 · ${esc(W.venue.name)}, ${esc(W.venue.area)}</p>
+    <div class="credits__view">
+      <div class="credits__roll">
+        <p class="cr__over">${esc(W.couple.a)} &amp; ${esc(W.couple.b)} · Take One</p>
+        <div class="cr__lead"><p class="cr__role">Starring</p><p class="cr__star">${esc(W.couple.a)} <i>&amp;</i> ${esc(W.couple.b)}</p></div>
+        <dl class="cr__list">${CREDITS().map(([r, n]) => `<div><dt>${r}</dt><dd>${n}</dd></div>`).join('')}</dl>
+        <div class="cr__and"><p class="cr__role">And</p><p class="cr__you">You, for being in it</p></div>
+        <p class="cr__fade">Fade out.</p>
+      </div>
     </div>
   </footer>`;
 }
 
 $('#bar').innerHTML = bar();
-$('#p').innerHTML = frond() + intro() + invitation() + cast() + callSheets() + goa() + faq() + rsvp() + credits();
+$('#p').innerHTML = intro() + invitation() + interlude() + cast() + callSheets() + goa() + faq() + rsvp() + credits();
 
 // the countdown to Take 1 (Goa time is in the date itself)
 (function countdown() {
@@ -607,7 +616,7 @@ function opening() {
   tl.fromTo('.mist--veil', { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 0.9, duration: 0.05 }, 0.5)
     .to('.mist--veil', { scale: 1.2, opacity: 0, duration: 0.06, ease: 'power1.in' }, 0.585);
   // once the invitation has settled, the monogram's watercolour wash blooms in behind the letters
-  tl.fromTo('.card--main:not(.card--ghost) .mono__wash', { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'power2.out' }, 0.8);
+  tl.fromTo('.card--main:not(.card--ghost) .mono', { opacity: 0.35, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.06, ease: 'power2.out' }, 0.8);
   tl.set({}, {}, 1); // keep the clock at exactly 0–1
   render();
 
@@ -634,11 +643,34 @@ function motion() {
 
   $$('[data-up]').forEach((el) => rise(el.dataset.up === 'self' ? [el] : [...el.children], el));
 
-  // the credits roll slowly up the night as the page ends
-  gsap.fromTo('.credits__roll', { y: () => innerHeight * 0.3 }, {
-    y: 0, ease: 'none', scrollTrigger: { trigger: '.credits', start: 'top bottom', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true },
+  // photographs settle: they arrive a touch close and soft, and ease back as you reach them
+  $$('[data-ph]').forEach((el) => {
+    const img = $('img', el);
+    gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom 40%', scrub: 1.2 } });
+    gsap.from(el, { opacity: 0, filter: 'blur(8px)', duration: 1.4, ease: REEL, clearProps: 'filter', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
-  gsap.from('.credits .cr, .cr__fade, .cr__date', { opacity: 0, y: 24, filter: 'blur(6px)', duration: 1.4, ease: REEL, stagger: 0.18, clearProps: 'filter', scrollTrigger: { trigger: '.credits', start: 'top 70%' } });
+  // the sea interlude: the camera drifts slowly over the water as it passes
+  $$('[data-pan]').forEach((el) => {
+    gsap.fromTo($('img', el), { yPercent: -6, scale: 1.14 }, { yPercent: 6, scale: 1.04, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: 1.2 } });
+  });
+  // the long table: the frame closes down to cinemascope as it comes into view
+  $$('[data-pano]').forEach((el) => {
+    gsap.fromTo(el, { '--bars': '0%' }, { '--bars': '13%', ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'center 50%', scrub: 1.2 } });
+    gsap.fromTo($('img', el), { scale: 1.16 }, { scale: 1.02, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1.2 } });
+  });
+  // the watercolours bloom onto the paper: from a soft wet edge to sharp
+  $$('[data-wc]').forEach((el) => {
+    if (el.closest('.reply__done') || el.classList.contains('wc--hummingbird')) return;
+    gsap.from(el, { opacity: 0, scale: 0.94, filter: 'blur(10px)', duration: 1.8, ease: REEL, clearProps: 'filter', scrollTrigger: { trigger: el, start: 'top 90%' } });
+  });
+  // the hummingbird flies in and lands by the RSVP
+  gsap.fromTo('.wc--hummingbird', { xPercent: -80, yPercent: 50, rotate: -10, opacity: 0 }, { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '#rsvp', start: 'top 95%', end: 'top 20%', scrub: 1.6 } });
+
+  // the credits crawl up the night, slowly, while the screen holds still
+  gsap.fromTo('.credits__roll', { y: () => innerHeight * 0.92 }, {
+    y: () => -($('.credits__roll').offsetHeight - innerHeight * 0.62), ease: 'none',
+    scrollTrigger: { trigger: '.credits', start: 'top top', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true },
+  });
 
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
