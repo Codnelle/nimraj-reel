@@ -216,8 +216,12 @@ const span = (it) => (it.time ? `${it.time}${it.until ? ` – ${it.until}` : ''}
 const light = (t) => { const m = mins(t); return m == null ? null : m < 17 * 60 ? 'Day' : m < 19 * 60 ? 'Dusk' : 'Night'; };
 const ie = (v) => (v ? (/hall|room/i.test(v) ? 'Int.' : 'Ext.') : null);
 
-// each event's painting (public/img/fest): the couple's own art can replace these
-const VIBE = { haldi: 'haldi-wide-1280.webp', sangeet: 'sangeet-wide-1280.webp', wedding: 'sundowner-wide-1280.webp', baarat: 'baarat-wide-1280.webp', hightea: 'hightea-wide-1280.webp' };
+// each event's watercolour, from the couple's own Canva theme pages (public/img/fest/canva-*):
+// shown whole, never cropped, its white ground melting into the paper
+const VIBE = { haldi: 'canva-haldi.webp', sangeet: 'canva-sangeet.webp', wedding: 'canva-wedding.webp' };
+const vibeArt = (e, cls = '') => VIBE[e.id] ? `<span class="strip__art${cls}" aria-hidden="true"><img src="${BASE}img/fest/${VIBE[e.id]}" alt="" loading="lazy" decoding="async"></span>` : '';
+// the colour theme as the Canva pages show it: a row of overlapping circles
+const dots = (w) => w ? `<ul class="dots" aria-label="Colour theme: ${esc(w.chips.map((c) => c.name).join(', '))}">${w.chips.map((c) => `<li style="--c:${c.hex}" title="${esc(c.name)}"></li>`).join('')}</ul>` : '';
 function strip(it, d, n) {
   const e = it.event && EV[it.event];
   if (!e) {
@@ -225,16 +229,14 @@ function strip(it, d, n) {
   }
   const w = e.wardrobe, lt = light(it.time);
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  // costume department swatches: little squares of cloth, named
-  const sw = w ? `<ul class="sw" aria-label="Colours to wear">${w.chips.map((c) => `<li title="${esc(c.name)}"><i style="--c:${c.hex}"></i><span class="vh">${esc(c.name)}</span></li>`).join('')}</ul>` : '';
   const forbid = w && w.forbid ? `<p class="call__no"><i style="--c:${w.forbid.hex}"></i><span><b>No ${esc(w.forbid.name.toLowerCase())}, please.</b> ${esc(w.forbid.reason)}</span></p>` : '';
   // a painting of the event, so guests get its feel at a glance
-  const vibe = VIBE[e.id] ? `<span class="strip__art" aria-hidden="true"><img src="${BASE}img/fest/${VIBE[e.id]}" alt="" loading="lazy" decoding="async"></span>` : '';
+  const vibe = vibeArt(e);
   return `<li class="strip strip--${(lt || 'tbc').toLowerCase()}" id="${e.id}" data-t="${it.time || ''}">
     <details>
       <summary>
         <span class="strip__no" aria-hidden="true">${n}</span>
-        <span class="strip__what"><b class="strip__name">${esc(e.name)}</b><span class="strip__kick">${esc(e.kicker)}</span><b class="now" hidden>Rolling now</b></span>
+        <span class="strip__what"><b class="strip__name">${esc(e.name)}</b><span class="strip__kick">${esc(e.kicker)}</span>${dots(w)}<b class="now" hidden>Rolling now</b></span>
         ${vibe}
         <span class="strip__open"><span class="vh">Call sheet for ${esc(e.name)}</span>${icon('plus')}</span>
       </summary>
@@ -244,7 +246,7 @@ function strip(it, d, n) {
           ${row('Location', e.venue ? `${esc(e.venue)}, ${esc(W.venue.name)}` : 'To be confirmed')}
           ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
         </dl>
-        ${w ? `${sw}${forbid}<p class="call__more">${esc(w.detail)}</p>` : ''}
+        ${w ? `${forbid}<p class="call__more">${esc(w.detail)}</p>` : ''}
       </div>
     </details>
   </li>`;
@@ -255,12 +257,12 @@ function daySheet(d) {
   const e = EV[d.sheet.event], w = e.wardrobe;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   return `<div class="dsheet">
-    ${VIBE[e.id] ? `<span class="strip__art dsheet__art" aria-hidden="true"><img src="${BASE}img/fest/${VIBE[e.id]}" alt="" loading="lazy" decoding="async"></span>` : ''}
+    ${vibeArt(e, ' dsheet__art')}
     <dl class="rows">
       ${row('Location', `${esc(d.sheet.venue)}, ${esc(W.venue.name)}`)}
       ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
     </dl>
-    ${w ? `<p class="dsheet__k">Colour palette</p><ul class="sw" aria-label="Colours to wear">${w.chips.map((c) => `<li title="${esc(c.name)}"><i style="--c:${c.hex}"></i><span class="vh">${esc(c.name)}</span></li>`).join('')}</ul>` : ''}
+    ${w ? `<p class="dsheet__k">Colour theme</p>${dots(w)}` : ''}
   </div>`;
 }
 

@@ -808,3 +808,19 @@ p { text-wrap: pretty; }
   mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
   mask-composite: intersect;
 }
+
+/* the Canva watercolours: whole, uncropped, their white ground multiplied into the paper */
+.strip__art { height: auto; overflow: visible; -webkit-mask: none; mask: none; justify-self: center; width: 100%; max-width: 380px; }
+.strip__art img { width: 100%; height: auto; object-fit: contain; mix-blend-mode: multiply; }
+.dsheet__art { display: block; max-width: 520px; margin: 0 auto 22px; height: auto; }
+@media (min-width: 900px) {
+  .strip summary { grid-template-columns: 64px minmax(0, 1fr) 320px 44px; min-height: 0; padding-top: 22px; padding-bottom: 22px; }
+  .strip__art { height: auto; max-width: 320px; }
+  .dsheet__art { height: auto; }
+}
+/* the colour theme: overlapping circles, as on the couple's Canva pages */
+.dots { list-style: none; display: flex; margin: 14px 0 0; padding: 0 0 0 8px; }
+.dots li { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(30, 34, 24, 0.14); }
+.dsheet .dots { margin-top: 12px; }
+@media (min-width: 900px) { .dots li { width: 36px; height: 36px; margin-left: -10px; } .dots { padding-left: 10px; } }
+.strip__art.dsheet__art { max-width: 540px; }
