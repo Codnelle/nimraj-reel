@@ -131,7 +131,7 @@ function intro() {
         <picture class="op__l op__beach">${src('beach')} alt="" decoding="async"></picture>
         <i class="op__cast"></i>
         <div class="op__card"><div class="op__face"></div><i class="op__sun"></i></div>
-        <picture class="op__l op__palms">${src('palms')} alt="" fetchpriority="high" decoding="async"></picture>
+        <picture class="op__l op__palms">${src('palms-v2')} alt="" fetchpriority="high" decoding="async"></picture>
         <i class="op__shade"></i>
         <i class="op__paper"></i>
       </div>
