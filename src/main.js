@@ -748,9 +748,9 @@ function opening(scrub = true) {
 }
 
 /* ---------- the opening film ---------------------------------------------- */
-// The walk from the palms to the invitation, as the couple's own film: 207 frames
+// The walk from the palms to the invitation, as the couple's own film: 153 frames
 // (20 a second) the guest plays by scrolling. Phones get a portrait cut of the same film.
-const FILM = 207;
+const FILM = 153;
 const frameUrl = (v, i) => `${BASE}img/film/${v}/${String(i + 1).padStart(3, '0')}.webp`;
 function reel() {
   const r = { v: null, imgs: [], want: 0, onFrame: null, ready: null };
@@ -821,7 +821,9 @@ function film(R) {
   });
   tl.to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
     .to(st, { f: 1, duration: UP - 0.02, onUpdate: draw }, 0)
-    // the invitation held up, on paper: the paper of the page dissolves in over it
+    // the invitation held up in the sand: the camera eases in on it while the paper of the
+    // page dissolves in over it, and the page's own card takes its place
+    .fromTo('.op__film', { scale: 1 }, { scale: 1.06, duration: 0.14, ease: 'power1.in' }, UP - 0.14)
     .fromTo('.op__paper', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.inOut' }, UP - 0.12)
     // the page's words rise into place
     .fromTo(kids, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.015, ease: REEL }, UP)
