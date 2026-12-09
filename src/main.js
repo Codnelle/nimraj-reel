@@ -57,6 +57,9 @@ const seam = (tone, { paint: n = null, side = 'r', shadow = n ? (side === 'r' ? 
   ${shadow ? `<div class="seam__shade seam__shade--${shadow}" data-par="-0.18"><img class="palmshade palmshade--${shadow}" src="${BASE}img/take/frond.webp" alt="" loading="lazy" decoding="async"></div>` : ''}
   ${n ? `<div class="seam__paint seam__paint--${side} seam__paint--${n}" data-par="0.45">${paint(n)}</div>` : ''}
 </div>`;
+// where the page's paper meets a night scene: no fade, a torn cotton-paper edge laid over it
+// (down: the paper above hangs over the scene below; up: the paper below reaches over the scene above)
+const tear = (dir, tone = 'shell', { paint: n = null, side = 'l' } = {}) => `<div class="tear tear--${dir} tear--${tone}" aria-hidden="true"><div class="tear__edge"><i></i></div>${n ? `<div class="seam__paint seam__paint--${side} seam__paint--${n}" data-par="0.45">${paint(n)}</div>` : ''}</div>`;
 const shade = (side = 'r') => `<img class="palmshade palmshade--${side}" src="${BASE}img/take/frond.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
 // a drawn icon, one stroke weight throughout
 const ICON = {
@@ -424,12 +427,12 @@ function credits() {
 $('#bar').innerHTML = bar();
 $('#bar').insertAdjacentHTML('afterend', menu());
 $('#p').innerHTML = intro() + invitation()
-  + seam('dusk', { shadow: 'r' }) + interlude() + cast()
-  + seam('dawn', { paint: 'jasmine', side: 'l' }) + callSheets()
+  + tear('down') + interlude() + cast()
+  + tear('up', 'shell', { paint: 'jasmine', side: 'l' }) + callSheets()
   + seam('sand', { paint: 'frond', side: 'r' }) + goa()
   + seam('unsand', { paint: 'tulips', side: 'l' }) + faq()
   + seam('dune', { shadow: 'r' }) + rsvp()
-  + seam('night', { shadow: 'l' }) + credits();
+  + tear('down', 'dune') + credits();
 
 // the countdown to the Haldi (Goa time is in the date itself)
 (function countdown() {
@@ -693,8 +696,8 @@ function motion() {
 
   // the seams: the palm's shade drifts slower than the page (far away), the sprig faster (close by)
   $$('[data-par]').forEach((el) => {
-    const k = +el.dataset.par, s = el.closest('.seam');
-    gsap.fromTo(el, { y: () => k * s.offsetHeight }, { y: () => -k * s.offsetHeight, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+    const k = +el.dataset.par, s = el.closest('.seam, .tear'), h = () => Math.max(s.offsetHeight, 260);
+    gsap.fromTo(el, { y: () => k * h() }, { y: () => -k * h(), ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
   });
 
   // photographs settle: they arrive a touch close and soft, and ease back as you reach them

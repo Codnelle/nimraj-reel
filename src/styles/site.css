@@ -249,20 +249,13 @@ p { text-wrap: pretty; }
    shade of a palm, drifting slower than the page, and the next scene's sprig, passing
    faster than it: two depths, so the page has a little air in front and behind. */
 /* clipped at the sides only: the sprigs reach up and down into the scenes, never past the screen's edge */
-.seam { position: relative; z-index: 4; height: 26vh; min-height: 180px; pointer-events: none; overflow-x: clip; overflow-y: visible; }
-.seam--dusk, .seam--dawn, .seam--night { height: 46vh; min-height: 300px; }
-.seam--dusk { background: var(--grain), linear-gradient(var(--shell), #F1E6D7 16%, #E6CDAE 34%, #C9A27C 50%, #A57B55 66%, #3A3626 84%, var(--palm)); }
-.seam--dawn { background: var(--grain), linear-gradient(var(--palm), #3A3626 16%, #A57B55 34%, #C9A27C 50%, #E6CDAE 66%, #F1E6D7 84%, var(--shell)); }
-.seam--night { background: var(--grain), linear-gradient(var(--sand2), #E6CDAE 16%, #C9A27C 34%, #A57B55 54%, #3A3626 76%, var(--palm)); }
-/* eased at both ends, so the change of paper never shows a line where it starts */
+.seam { position: relative; z-index: 4; height: 14vh; min-height: 104px; pointer-events: none; overflow-x: clip; overflow-y: visible; }
 .seam--sand { background: var(--grain), linear-gradient(var(--shell), #F6F0E9 20%, #F3EBE1 50%, #F1E6D9 80%, var(--sand)); }
 .seam--unsand { background: var(--grain), linear-gradient(var(--sand), #F1E6D9 20%, #F3EBE1 50%, #F6F0E9 80%, var(--shell)); }
 .seam--dune { background: var(--grain), linear-gradient(var(--shell), #F5EFE8 20%, #F1E7DB 50%, #EDDFCE 80%, var(--sand2)); }
 .seam__shade, .seam__paint { position: absolute; will-change: transform; }
 .seam__shade { inset: -30% 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .seam__shade .palmshade { top: 10%; }
-.seam--dusk .seam__shade, .seam--night .seam__shade { -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 34%, transparent 66%); mask-image: linear-gradient(transparent, #000 20%, #000 34%, transparent 66%); }
-.seam--dawn .seam__shade { -webkit-mask-image: linear-gradient(transparent 34%, #000 66%, #000 80%, transparent); mask-image: linear-gradient(transparent 34%, #000 66%, #000 80%, transparent); }
 .seam__paint .wc { position: static; display: block; width: 100%; height: auto; }
 .seam__paint--r { right: -6vw; }
 .seam__paint--l { left: -6vw; }
@@ -275,14 +268,32 @@ p { text-wrap: pretty; }
 .seam__paint--tulips { bottom: -18%; width: clamp(110px, 28vw, 200px); left: 2vw; }
 .seam__paint--tulips .wc { rotate: 8deg; }
 @media (min-width: 900px) {
-  .seam { height: 40vh; }
-  .seam--dusk, .seam--dawn, .seam--night { height: 54vh; }
+  .seam { height: 18vh; }
   .seam__paint--r { right: -3vw; }
   .seam__paint--l { left: -2vw; }
   .seam__paint--frond { right: -8vw; }
   .seam__paint--tulips { left: 6vw; }
 }
 .still .seam__shade, .still .seam__paint { will-change: auto; }
+
+/* the paper's torn edge, where the page meets a night scene: deckled cotton, with the
+   soft shadow of a sheet lying on top (the shadow sits on a wrapper, since a mask would cut it) */
+.tear { --deckle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 56' preserveAspectRatio='none'><path d='M0 0H640V33.2L640 33.2L636 33.2L632 31.3L628 30.7L624 28.6L620 27.9L616 30.4L612 28.6L608 27.6L604 27.8L600 25.9L596 25.5L592 26.1L588 25.6L584 26.8L580 27.0L576 26.2L572 25.6L568 24.7L564 23.8L560 24.4L556 23.7L552 24.2L548 22.8L544 20.4L540 19.4L536 18.9L532 18.3L528 18.9L524 19.2L520 16.8L516 16.8L512 16.0L508 16.1L504 16.6L500 18.0L496 21.0L492 20.7L488 19.1L484 18.7L480 19.6L476 21.4L472 23.1L468 22.9L464 22.4L460 21.5L456 20.9L452 22.2L448 22.7L444 22.6L440 22.1L436 21.4L432 21.3L428 20.3L424 21.1L420 22.3L416 22.9L412 22.5L408 23.0L404 23.5L400 22.7L396 23.6L392 24.4L388 24.6L384 24.6L380 24.4L376 23.9L372 23.2L368 23.5L364 22.4L360 23.0L356 22.3L352 21.3L348 19.3L344 19.2L340 18.4L336 19.6L332 19.9L328 19.9L324 18.5L320 18.6L316 19.1L312 22.6L308 22.3L304 23.5L300 23.8L296 24.2L292 23.2L288 23.9L284 24.3L280 25.8L276 25.9L272 27.1L268 26.1L264 25.5L260 24.7L256 25.5L252 27.1L248 27.4L244 27.6L240 27.2L236 27.7L232 29.0L228 29.4L224 31.8L220 32.4L216 33.9L212 33.0L208 33.5L204 34.5L200 34.6L196 35.4L192 35.7L188 35.5L184 35.1L180 33.2L176 32.4L172 33.4L168 32.6L164 32.4L160 32.4L156 30.1L152 28.9L148 28.6L144 29.0L140 30.3L136 31.0L132 29.8L128 29.3L124 30.1L120 29.0L116 30.8L112 30.7L108 32.3L104 31.8L100 29.5L96 30.0L92 29.5L88 29.6L84 29.3L80 29.2L76 29.1L72 28.3L68 26.7L64 26.8L60 27.5L56 28.4L52 30.3L48 28.6L44 28.3L40 29.2L36 30.5L32 30.6L28 33.0L24 33.1L20 33.8L16 32.8L12 32.5L8 32.4L4 33.0L0 33.2Z'/></svg>");
+  position: relative; z-index: 5; height: 0; pointer-events: none; }
+/* the strip runs 30px further into its own scene than it shows, and is clipped inside its
+   solid paper, so its flat edge never lands between pixels where the shadow could show */
+.tear { --th: 56px; }
+.tear__edge { position: absolute; left: 0; right: 0; height: calc(var(--th) + 30px); filter: drop-shadow(0 7px 9px rgba(30, 34, 24, 0.34)); }
+.tear--down .tear__edge { top: -32px; clip-path: inset(30px 0 -40px 0); }
+.tear--up .tear__edge { bottom: -32px; filter: drop-shadow(0 -6px 9px rgba(0, 0, 0, 0.4)); clip-path: inset(-40px 0 30px 0); }
+.tear__edge i { position: absolute; inset: 0; background: var(--grain), var(--shell);
+  -webkit-mask: var(--deckle) 0 100% / 640px var(--th) repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--th) + 1px) no-repeat;
+  mask: var(--deckle) 0 100% / 640px var(--th) repeat-x, linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--th) + 1px) no-repeat; }
+.tear--up .tear__edge i { transform: scaleY(-1); }
+.tear--dune .tear__edge i { background: var(--grain), var(--sand2); }
+/* the jasmine lies on the paper's edge as the day comes back */
+.tear .seam__paint--jasmine { bottom: auto; top: -36px; }
+@media (min-width: 900px) { .tear { --th: 72px; } .tear .seam__paint--jasmine { top: -60px; } }
 
 /* a photograph: a print on the paper */
 [data-ph] img { transform-origin: 50% 60%; will-change: transform; }
