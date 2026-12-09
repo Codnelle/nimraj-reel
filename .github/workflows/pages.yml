@@ -1,4 +1,5 @@
-# Build the site with Vite and publish it to GitHub Pages (https://codnelle.github.io/nimraj/).
+# Build the site with Vite and publish it to GitHub Pages, at https://codnelle.github.io/<repository>/
+# (nimraj for the live site, nimraj-reel for the preview).
 # Pages must be set to "GitHub Actions" as its source (Settings → Pages → Build and deployment).
 name: Publish to GitHub Pages
 
@@ -26,7 +27,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx vite build --base=/nimraj/
+      - run: npx vite build --base=/${{ github.event.repository.name }}/
         env:
           VITE_RSVP_SHEET_URL: ${{ vars.VITE_RSVP_SHEET_URL }}
       - uses: actions/upload-pages-artifact@v3
