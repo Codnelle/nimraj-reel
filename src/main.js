@@ -2,7 +2,7 @@
    Rajat & Nimisha · Take One
    The site is the production's own paperwork, handed to a member of the cast
    (Sosh Media, Visual Direction v2). A slate claps (the loader, in index.html);
-   scrolling walks the camera through the palms to a card on the sand, two hands
+   scrolling walks the camera through the palms to a card on the sand; the card
    lift it, and its paper becomes the page. Then the paperwork, scene by scene:
    a script page (04), a contact sheet (05), the stripboard and call sheets (06),
    the location map (07), notes (FAQ), the reply card (08) and the credits (09).
@@ -111,12 +111,13 @@ function intro() {
       <div class="op" aria-hidden="true">
         <i class="op__sky"></i>
         <picture class="op__l op__beach">${src('beach')} alt="" decoding="async"></picture>
+        <i class="op__cast"></i>
+        <div class="op__card"><div class="op__face"></div><i class="op__sun"></i></div>
         <picture class="op__l op__palms">${src('palms')} alt="" fetchpriority="high" decoding="async"></picture>
-        <picture class="op__l op__hands">${src('hands')} alt="" decoding="async"></picture>
         <i class="op__shade"></i>
         <i class="op__paper"></i>
       </div>
-      <p class="vh">A path between the palms opens onto a beach in Goa; an invitation lies on the sand, and two hands lift it up to the camera.</p>
+      <p class="vh">A path between the palms opens onto a beach in Goa; an invitation lies on the sand, rises up to the camera and becomes this page.</p>
       <div class="film__title">
         <p class="film__pre">${esc(W.coldOpen.titleCard)}</p>
         <h1 class="film__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</h1>
@@ -497,21 +498,28 @@ BAR.classList.add('bar--film'); // the page opens on the film
 
 /* ---------- motion -------------------------------------------------------- */
 // Where things are in each frame, as fractions of the frame (measured on the frames
-// in public/img/open). gap: the opening at the end of the palm path, and the
-// horizon seen through it. horizon / card: on the beach. held: the card in the hands.
+// in public/img/open). gap: the opening at the end of the palm path, and the horizon
+// seen through it. horizon: on the beach. card: the spot in the sand where the card
+// lies (its centre, and the width and depth it covers there); the photographs hold no
+// card of their own, the card is paper on the page so it can rise.
 const OPEN = {
-  d: { w: 1344, h: 752, gap: { x: 0.4855, y: 0.462 }, horizon: 0.278, card: { x: 0.499, y: 0.789, w: 0.079 }, held: { x0: 0.316, y0: 0.112, x1: 0.676, y1: 0.888 } },
-  m: { w: 752, h: 1344, gap: { x: 0.4916, y: 0.498 }, horizon: 0.379, card: { x: 0.4985, y: 0.6645, w: 0.141 }, held: { x0: 0.242, y0: 0.309, x1: 0.744, y1: 0.657 } },
+  d: { w: 1344, h: 752, gap: { x: 0.4855, y: 0.462 }, horizon: 0.278, card: { x: 0.5004, y: 0.786, w: 0.0796, h: 0.0718 } },
+  m: { w: 752, h: 1344, gap: { x: 0.4916, y: 0.498 }, horizon: 0.379, card: { x: 0.4993, y: 0.6626, w: 0.1423, h: 0.0394 } },
 };
 const pickOpen = () => (matchMedia('(max-aspect-ratio: 1/1)').matches && innerWidth < 1024 ? 'm' : 'd');
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
+const CARD = 7 / 5; // a landscape invitation, 7 by 5
 
 function opening(scrub = true) {
   // in still mode the stage also holds the title card, so the frame is measured on its own box
   const box = scrub ? $('.intro__stage') : $('.op');
-  const beach = $('.op__beach'), palms = $('.op__palms'), hands = $('.op__hands');
-  const st = { walk: 0, push: 0, lift: 0, close: 0 };
+  const beach = $('.op__beach'), palms = $('.op__palms');
+  const card = $('.op__card'), face = $('.op__face'), sun = $('.op__sun'), cast = $('.op__cast');
+  // the card carries the page's own monogram, words and heart: once it has risen they are the page's
+  const kids = [...document.querySelectorAll('.title__card > *')];
+  const lead = kids.slice(0, 3), rest = kids.slice(3);
+  const st = { walk: 0, push: 0, lift: 0 };
   let G = {}, F;
   const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -521,31 +529,39 @@ function opening(scrub = true) {
     const W = box.clientWidth, H = box.clientHeight;
     const c = cover(F.w, F.h, W, H);
     const at = (x, y) => ({ x: c.dx + x * c.dw, y: c.dy + y * c.dh });
-    for (const el of [beach, palms, hands]) Object.assign(el.style, { width: `${c.dw}px`, height: `${c.dh}px`, left: `${c.dx}px`, top: `${c.dy}px` });
+    for (const el of [beach, palms]) Object.assign(el.style, { width: `${c.dw}px`, height: `${c.dh}px`, left: `${c.dx}px`, top: `${c.dy}px` });
     const gap = at(F.gap.x, F.gap.y);
-    const card = at(F.card.x, F.card.y);
+    const spot = at(F.card.x, F.card.y);
     const sea = at(F.card.x, F.horizon);
-    const held = { a: at(F.held.x0, F.held.y0), b: at(F.held.x1, F.held.y1) };
-    const hw = held.b.x - held.a.x, hh = held.b.y - held.a.y;
     // closing on the card in the sand: as close as the frame allows while the sea stays in
     // shot (a band of it under the bar) and the card stays clear of the bottom edge
-    const fall = card.y - sea.y; // horizon to card, on screen, before the camera moves
+    const fall = spot.y - sea.y;
     const top = H * 0.13, low = H * 0.8;
     const zPush = Math.max(1.12, Math.min(1.7, (low - top) / fall));
+    // the card at full size: a sheet that covers the screen, centred on it
+    const cw = Math.max(W, H * CARD) * 1.02, ch = cw / CARD;
+    const L = (W - cw) / 2, T = (H - ch) / 2;
+    Object.assign(card.style, { width: `${cw}px`, height: `${ch}px` });
+    // copy the page's monogram, words and heart onto the card, exactly where they sit on the page
+    const b0 = box.getBoundingClientRect();
+    face.replaceChildren(...lead.map((el) => {
+      const r = el.getBoundingClientRect(), k = el.cloneNode(true);
+      k.removeAttribute('style');
+      Object.assign(k.style, { position: 'absolute', margin: '0', left: `${r.left - b0.left - L}px`, top: `${r.top - b0.top - T}px`, width: `${r.width}px`, height: `${r.height}px` });
+      return k;
+    }));
     G = {
-      W, H, c, gap, card, zPush,
-      // where the card ends up: across to the centre line, up only as far as the horizon allows
-      to: { x: W / 2, y: Math.min(card.y, top + fall * zPush) },
-      held: { x: (held.a.x + held.b.x) / 2, y: (held.a.y + held.b.y) / 2 },
-      // push into the held card until its paper covers the screen
-      zHeld: Math.max(W / hw, H / hh) * 1.12,
+      W, H, c, gap, spot, zPush, cw, ch,
+      to: { x: W / 2, y: Math.min(spot.y, top + fall * zPush) },
+      // lying in the sand, seen from standing height: how far it is tipped away from the camera
+      tilt: Math.acos(Math.min(0.95, (F.card.h * c.dh) / (F.card.w * c.dw) * CARD)) * 180 / Math.PI,
     };
     palms.style.transformOrigin = `${gap.x - c.dx}px ${gap.y - c.dy}px`;
     render();
   };
 
   // place a full-frame layer: scale S about frame point (px, py), drawn at screen point (sx, sy);
-  // once it is at least cover size it never shows an edge
+  // at cover size or more it never shows an edge. Returns where that point ends up on screen.
   function place(el, S, px, py, sx, sy) {
     const { c, W, H } = G;
     let bx = sx - (px - c.dx) * S, by = sy - (py - c.dy) * S;
@@ -554,11 +570,12 @@ function opening(scrub = true) {
       by = Math.min(0, Math.max(H - c.dh * S, by));
     }
     el.style.transform = `translate(${(bx - c.dx).toFixed(2)}px, ${(by - c.dy).toFixed(2)}px) scale(${S.toFixed(4)})`;
+    return { x: bx + (px - c.dx) * S, y: by + (py - c.dy) * S };
   }
   const blur = (el, px) => { el.style.filter = px > 0.05 ? `blur(${px.toFixed(2)}px)` : 'none'; };
 
   function render() {
-    const { card, held, c } = G;
+    const { spot, c, cw, ch } = G;
     if (!c) return;
     // 1. the walk: the palms pass either side of the camera and lose focus; the beach is
     //    already there behind them, full frame, so the dissolve never shows an edge
@@ -566,19 +583,35 @@ function opening(scrub = true) {
     palms.style.transform = `scale(${(1 + Math.pow(w, 2) * 4.2).toFixed(4)})`;
     palms.style.opacity = 1 - smooth(clamp01((w - 0.5) / 0.45));
     blur(palms, smooth(clamp01((w - 0.2) / 0.6)) * 7);
-    // 2. out onto the beach and in towards the card; it keeps drifting in through the dissolve
-    const pe = smooth(st.push), le = smooth(st.lift);
-    const S = lerp(1.04, G.zPush, pe) * (1 + 0.06 * le);
-    const sx = lerp(card.x, G.to.x, pe), sy = lerp(card.y, G.to.y, pe);
-    place(beach, S, card.x, card.y, sx, sy);
-    blur(beach, le * 5);
-    // 3. the card is lifted to the camera: the held frame comes up through the beach, out of focus into focus
-    hands.style.opacity = le;
-    // 4. the camera pushes into the card in the hands; its paper becomes the page
-    const qe = st.close * st.close;
-    const Z = lerp(1.03, G.zHeld, qe) * lerp(1.05, 1, le);
-    place(hands, Z, held.x, held.y, lerp(held.x, G.W / 2, qe), lerp(held.y, G.H / 2, qe));
-    blur(hands, (1 - le) * 8 + smooth(clamp01((st.close - 0.45) / 0.55)) * 6);
+    // 2. out onto the beach and in towards the card; it keeps drifting in while the card rises
+    const pe = smooth(st.push), l = st.lift;
+    const S = lerp(1.04, G.zPush, pe) * (1 + 0.05 * smooth(l));
+    const on = place(beach, S, spot.x, spot.y, lerp(spot.x, G.to.x, pe), lerp(spot.y, G.to.y, pe));
+    // the lens holds the card in focus as it comes close, and lets the beach go soft behind it
+    blur(beach, smooth(clamp01(l / 0.7)) * 7);
+    // 3. the card rises: it lifts out of the sand, turns to face the camera, and comes up to
+    //    meet it until its paper is the page. Its size grows evenly on a log scale, so the
+    //    approach never lurches; it is upright by the halfway mark.
+    const s0 = (F.card.w * c.dw * S) / cw;
+    const s = s0 * Math.pow(1 / s0, smooth(l));
+    const tilt = G.tilt * (1 - smooth(clamp01(l / 0.55)));
+    const m = smooth(clamp01(l / 0.9));
+    const x = lerp(on.x, G.W / 2, m), y = lerp(on.y, G.H / 2, m) - Math.sin(Math.PI * clamp01(l / 0.6)) * G.H * 0.04;
+    card.style.transform = `translate(${(x - cw / 2).toFixed(2)}px, ${(y - ch / 2).toFixed(2)}px) perspective(${(cw * s * 5).toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg) scale(${s.toFixed(5)})`;
+    // in the sun on the sand it is warm; facing the camera it is the paper of the page
+    sun.style.opacity = (1 - smooth(clamp01(l / 0.6))).toFixed(3);
+    // lifted, it casts a soft shadow that falls away with the beach
+    const up = Math.sin(Math.PI * clamp01(l / 0.8));
+    card.style.boxShadow = up > 0.01 ? `0 ${(18 / s).toFixed(1)}px ${(44 / s).toFixed(1)}px rgba(30, 34, 24, ${(0.32 * up).toFixed(3)})` : 'none';
+    // its shadow on the sand, where it lay
+    const w0 = F.card.w * c.dw * S, h0 = F.card.h * c.dh * S;
+    Object.assign(cast.style, {
+      width: `${w0}px`, height: `${h0}px`,
+      transform: `translate(${(on.x - w0 / 2 + w0 * 0.03).toFixed(2)}px, ${(on.y - h0 / 2 + h0 * 0.12).toFixed(2)}px)`,
+      opacity: (1 - smooth(clamp01(l / 0.3))).toFixed(3),
+    });
+    // risen all the way: the card is the page, pixel for pixel; hand over to it
+    card.style.visibility = l >= 0.999 ? 'hidden' : 'visible';
   }
 
   measure();
@@ -589,23 +622,24 @@ function opening(scrub = true) {
   if (!scrub) { addEventListener('resize', measure); return; }
   ScrollTrigger.addEventListener('refreshInit', measure);
 
+  const UP = 0.84; // the card is the page
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     onUpdate: render,
     scrollTrigger: {
       trigger: '.intro', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true,
-      onUpdate: (t) => BAR.classList.toggle('bar--film', t.progress < 0.82),
+      onUpdate: (t) => BAR.classList.toggle('bar--film', t.progress < UP - 0.06),
     },
   });
   tl.to('.film__title', { opacity: 0, y: -24, filter: 'blur(6px)', duration: 0.07 }, 0.01)
     .to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
     .to(st, { walk: 1, duration: 0.36 }, 0)
     .to('.op__shade', { opacity: 0, duration: 0.16 }, 0.05)
-    .to(st, { push: 1, duration: 0.26 }, 0.3)
-    .to(st, { lift: 1, duration: 0.1 }, 0.53)
-    .to(st, { close: 1, duration: 0.2, ease: 'power1.in' }, 0.66)
-    .fromTo('.op__paper', { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'sine.in' }, 0.79)
-    .fromTo('.title__card > *', { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.08, stagger: 0.012, ease: REEL }, 0.865);
+    .to(st, { push: 1, duration: 0.24 }, 0.3)
+    .to(st, { lift: 1, duration: UP - 0.5 }, 0.5)
+    .set('.op__paper', { opacity: 1 }, UP)
+    .set(lead, { opacity: 1 }, UP)
+    .fromTo(rest, { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01);
   tl.set({}, {}, 1);
   render();
 }

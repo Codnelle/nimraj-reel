@@ -172,7 +172,15 @@ p { text-wrap: pretty; }
 .op__sky { position: absolute; inset: 0; background: linear-gradient(var(--lagoon), #B9CBC6 38%, var(--sand2) 62%, var(--dune)); }
 .op__l { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; will-change: transform; }
 .op__l img { display: block; width: 100%; height: 100%; }
-.op__hands { opacity: 0; }
+.op__cast { position: absolute; left: 0; top: 0; border-radius: 3px; background: rgba(60, 38, 18, 0.42); filter: blur(3px); pointer-events: none; }
+/* the invitation itself: cotton paper, laid out at full size and drawn small by its transform */
+.op__card { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; isolation: isolate; overflow: hidden; backface-visibility: hidden;
+  background: var(--grain), var(--shell); color: var(--ink); text-align: center; }
+.op__face > * { display: block; }
+.op__face .title__inv { display: grid; }
+.op__face .hr { display: flex; }
+/* the late sun on it while it lies in the sand (the warmth the beach photograph gives it) */
+.op__sun { position: absolute; inset: 0; background: #FED7AE; mix-blend-mode: multiply; }
 /* the opening title sits low in the frame, on a fall of shade so it reads over the sky */
 .op__shade { position: absolute; inset: 0; background: linear-gradient(rgba(30, 34, 24, 0.42), rgba(30, 34, 24, 0) 26%, rgba(30, 34, 24, 0) 40%, rgba(30, 34, 24, 0.55) 68%, rgba(30, 34, 24, 0.82)); }
 .op__paper { position: absolute; inset: 0; opacity: 0; background: var(--grain), var(--shell); }
@@ -221,7 +229,7 @@ p { text-wrap: pretty; }
 .still .intro__stage { position: relative; height: auto; overflow: visible; }
 .still .op { position: relative; height: 100vh; height: 100svh; }
 .still .film__title { top: 0; bottom: auto; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 12vh; }
-.still .film__cue, .still .op__hands, .still .op__paper { display: none; }
+.still .film__cue, .still .op__card, .still .op__cast, .still .op__paper { display: none; }
 .still .title { position: relative; inset: auto; padding: 120px 22px 48px; }
 
 /* ============================================================================
