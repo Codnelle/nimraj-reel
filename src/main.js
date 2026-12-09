@@ -8,7 +8,7 @@
    the location map (07), notes (FAQ), the reply card (08) and the credits (09).
    Three ingredients only: golden light, cotton paper, the film set. Seven
    colours, three typefaces, no gold and nothing glossy.
-   ?still or reduced motion = the first frame, then everything laid out flat.
+   ?still = the first frame, then everything laid out flat.
    ========================================================================== */
 import '@fontsource-variable/bodoni-moda/opsz.css';
 import '@fontsource-variable/bodoni-moda/opsz-italic.css';
@@ -40,7 +40,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // *word* = the italic half of a heading; [text](#anchor) = a link to a scene
 const em = (s) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
 const md = (s) => esc(s).replace(/\[(.+?)\]\((#[\w-]+)\)/g, '<a href="$2">$1</a>');
-const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the opening is driven by the guest's own scroll, so it plays for everyone, Reduce Motion included
+// (iPhones with it on were left on a frozen first frame); only ?still lays the film out flat
+const STILL = new URLSearchParams(location.search).has('still');
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const two = (n) => String(n).padStart(2, '0');
 
 /* ---------- small pieces -------------------------------------------------- */
@@ -691,7 +694,8 @@ document.addEventListener('click', (e) => {
 
 function motion() {
   // Lenis, lerp about 0.08: the page glides and settles
-  const lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.9 });
+  // with Reduce Motion the wheel scrolls directly, without the glide
+  const lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.9, smoothWheel: !CALM });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
