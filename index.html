@@ -82,7 +82,7 @@
   </style>
   <script>
     // the slate claps once per visit; ?still (captures) skips it
-    if (/[?&]still/.test(location.search) || sessionStorage.getItem('reel-ld')) document.documentElement.classList.add('no-ld');
+    if (/[?&]still/.test(location.search)) document.documentElement.classList.add('no-ld');
     else document.documentElement.classList.add('ld-on');
   </script>
 </head>
