@@ -927,3 +927,6 @@ p { text-wrap: pretty; }
   .bq--br .bq__tulips { width: 120px; right: 204px; }
   .pal { max-width: 560px; }
 }
+
+/* the softened palms only show once the walk has brought them close */
+.op__soft { opacity: 0; }

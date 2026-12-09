@@ -128,10 +128,11 @@ function intro() {
     <div class="intro__stage">
       <div class="op" aria-hidden="true">
         <i class="op__sky"></i>
-        <picture class="op__l op__beach">${src('beach')} alt="" decoding="async"></picture>
+        <picture class="op__l op__beach">${src('beach-v2')} alt="" decoding="async"></picture>
         <i class="op__cast"></i>
         <div class="op__card"><div class="op__face"></div><i class="op__sun"></i></div>
         <picture class="op__l op__palms">${src('palms-v2')} alt="" fetchpriority="high" decoding="async"></picture>
+        <picture class="op__l op__palms op__soft">${src('palms-v2-soft')} alt="" decoding="async"></picture>
         <i class="op__shade"></i>
         <i class="op__paper"></i>
       </div>
@@ -605,7 +606,7 @@ const CARD = 7 / 5; // a landscape invitation, 7 by 5
 function opening(scrub = true) {
   // in still mode the stage also holds the title card, so the frame is measured on its own box
   const box = scrub ? $('.intro__stage') : $('.op');
-  const beach = $('.op__beach'), palms = $('.op__palms');
+  const beach = $('.op__beach'), palms = $('.op__palms'), soft = $('.op__soft');
   const card = $('.op__card'), face = $('.op__face'), sun = $('.op__sun'), cast = $('.op__cast');
   // the card carries the page's own monogram, words and heart: once it has risen they are the page's
   const kids = [...document.querySelectorAll('.title__card > *')];
@@ -621,7 +622,7 @@ function opening(scrub = true) {
     const W = box.clientWidth, H = box.clientHeight;
     const c = cover(F.w, F.h, W, H);
     const at = (x, y) => ({ x: c.dx + x * c.dw, y: c.dy + y * c.dh });
-    for (const el of [beach, palms]) Object.assign(el.style, { width: `${c.dw}px`, height: `${c.dh}px`, left: `${c.dx}px`, top: `${c.dy}px` });
+    for (const el of [beach, palms, soft]) Object.assign(el.style, { width: `${c.dw}px`, height: `${c.dh}px`, left: `${c.dx}px`, top: `${c.dy}px` });
     const gap = at(F.gap.x, F.gap.y);
     const spot = at(F.card.x, F.card.y);
     const sea = at(F.card.x, F.horizon);
@@ -648,7 +649,7 @@ function opening(scrub = true) {
       // lying in the sand, seen from standing height: how far it is tipped away from the camera
       tilt: Math.acos(Math.min(0.95, (F.card.h * c.dh) / (F.card.w * c.dw) * CARD)) * 180 / Math.PI,
     };
-    palms.style.transformOrigin = `${gap.x - c.dx}px ${gap.y - c.dy}px`;
+    palms.style.transformOrigin = soft.style.transformOrigin = `${gap.x - c.dx}px ${gap.y - c.dy}px`;
     render();
   };
 
@@ -672,8 +673,13 @@ function opening(scrub = true) {
     //    log scale (a steady walking pace), sharp all the way, until they pass the edges of
     //    the frame; only the last of them fades, so there is never a cut or a blur
     const w = st.walk;
-    palms.style.transform = `scale(${Math.pow(26, w * w).toFixed(4)})`;
-    palms.style.opacity = (1 - smooth(clamp01((w - 0.88) / 0.12))).toFixed(3);
+    const P = Math.pow(26, w * w), out = 1 - smooth(clamp01((w - 0.88) / 0.12));
+    // close to the lens the fronds fall out of focus: past the size the picture holds sharply,
+    // a softened copy (blurred in the file, not by a filter) takes over from the sharp one
+    const k = smooth(clamp01((P - 1.5) / 2.2));
+    palms.style.transform = soft.style.transform = `scale(${P.toFixed(4)})`;
+    soft.style.opacity = (out * clamp01(k * 2)).toFixed(3);
+    palms.style.opacity = (out * clamp01(2 - k * 2)).toFixed(3);
     palms.style.filter = 'none';
     // 2. out onto the beach and in towards the card; it keeps drifting in while the card rises
     const pe = smooth(st.push), l = st.lift;
