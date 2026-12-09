@@ -599,23 +599,24 @@ function opening(scrub = true) {
     el.style.transform = `translate(${(bx - c.dx).toFixed(2)}px, ${(by - c.dy).toFixed(2)}px) scale(${S.toFixed(4)})`;
     return { x: bx + (px - c.dx) * S, y: by + (py - c.dy) * S };
   }
-  const blur = (el, px) => { el.style.filter = px > 0.05 ? `blur(${px.toFixed(2)}px)` : 'none'; };
 
   function render() {
     const { spot, c, cw, ch } = G;
     if (!c) return;
-    // 1. the walk: the palms pass either side of the camera and lose focus; the beach is
-    //    already there behind them, full frame, so the dissolve never shows an edge
+    // 1. the walk: one unbroken move forward through the gap in the palms. They grow on a
+    //    log scale (a steady walking pace), sharp all the way, until they pass the edges of
+    //    the frame; only the last of them fades, so there is never a cut or a blur
     const w = st.walk;
-    palms.style.transform = `scale(${(1 + Math.pow(w, 2) * 4.2).toFixed(4)})`;
-    palms.style.opacity = 1 - smooth(clamp01((w - 0.5) / 0.45));
-    blur(palms, smooth(clamp01((w - 0.2) / 0.6)) * 7);
+    palms.style.transform = `scale(${Math.pow(26, w * w).toFixed(4)})`;
+    palms.style.opacity = (1 - smooth(clamp01((w - 0.88) / 0.12))).toFixed(3);
+    palms.style.filter = 'none';
     // 2. out onto the beach and in towards the card; it keeps drifting in while the card rises
     const pe = smooth(st.push), l = st.lift;
-    const S = lerp(1.04, G.zPush, pe) * (1 + 0.05 * smooth(l));
+    // the beach is far away: through the palms it comes closer only a little
+    const S = lerp(1 + 0.04 * smooth(w), G.zPush, pe) * (1 + 0.05 * smooth(l));
     const on = place(beach, S, spot.x, spot.y, lerp(spot.x, G.to.x, pe), lerp(spot.y, G.to.y, pe));
-    // the lens holds the card in focus as it comes close, and lets the beach go soft behind it
-    blur(beach, smooth(clamp01(l / 0.7)) * 7);
+    // the beach stays sharp; as the card rises the paper of the page fades in behind it
+    beach.style.filter = 'none';
     // 3. the card rises: it lifts out of the sand, turns to face the camera, and comes up to
     //    meet it until its paper is the page. Its size grows evenly on a log scale, so the
     //    approach never lurches; it is upright by the halfway mark.
@@ -663,9 +664,11 @@ function opening(scrub = true) {
     .to('.op__shade', { opacity: 0, duration: 0.16 }, 0.05)
     .to(st, { push: 1, duration: 0.24 }, 0.3)
     .to(st, { lift: 1, duration: UP - 0.5 }, 0.5)
-    .set('.op__paper', { opacity: 1 }, UP)
+    // the sand dissolves into the paper of the page, under the rising card
+    .fromTo('.op__paper', { opacity: 0 }, { opacity: 1, duration: UP - 0.66, ease: 'power1.inOut' }, 0.66)
     .set(lead, { opacity: 1 }, UP)
-    .fromTo(rest, { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01)
+    // the rest of the card's words rise into place, sharp: nothing in the opening goes soft
+    .fromTo(rest, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01)
     // once the card is the page, it is dressed: its frame, and the flowers gathered at its corners
     .fromTo('.title__dress', { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, UP + 0.03);
   tl.set({}, {}, 1);

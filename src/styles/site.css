@@ -835,3 +835,10 @@ p { text-wrap: pretty; }
 .dsheet .strips { margin: 8px 0 0; }
 .dsheet .strip--minor:first-child { border-top: 1px solid var(--line); }
 @media (min-width: 900px) { .dsheet__name { font-size: 46px; } }
+
+/* the opening, back to front: beach, the paper of the page (it fades in over the sand),
+   the card, then the palms in front of everything and the shade over them */
+.op__paper { z-index: 1; }
+.op__card { z-index: 2; }
+.op__palms { z-index: 3; }
+.op__shade { z-index: 4; }
