@@ -128,6 +128,7 @@ function intro() {
         <picture class="op__l op__beach">${src('beach')} alt="" decoding="async"></picture>
         <i class="op__cast"></i>
         <div class="op__card"><div class="op__face"></div><i class="op__sun"></i></div>
+        <img class="op__hands" src="${BASE}img/open/card-hands.webp" alt="" decoding="async">
         <picture class="op__l op__palms">${src('palms')} alt="" fetchpriority="high" decoding="async"></picture>
         <i class="op__shade"></i>
         <i class="op__paper"></i>
@@ -138,7 +139,7 @@ function intro() {
         <h1 class="film__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</h1>
         <p class="film__date">${esc(W.dates.long)}<span> · </span><span>Goa</span></p>
       </div>
-      <p class="film__cue" aria-hidden="true">Scroll<i></i></p>
+      <p class="film__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
       <div class="title">
         <div class="title__dress" aria-hidden="true">
           <i class="title__frame"></i>
@@ -534,12 +535,15 @@ const pickOpen = () => (matchMedia('(max-aspect-ratio: 1/1)').matches && innerWi
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const CARD = 7 / 5; // a landscape invitation, 7 by 5
+// card-hands.webp (1280 x 563): where the card's lower edge falls in it, and how wide it is
+const HANDS = { x: 367, y: 75, cw: 546, h: 563 };
 
 function opening(scrub = true) {
   // in still mode the stage also holds the title card, so the frame is measured on its own box
   const box = scrub ? $('.intro__stage') : $('.op');
   const beach = $('.op__beach'), palms = $('.op__palms');
   const card = $('.op__card'), face = $('.op__face'), sun = $('.op__sun'), cast = $('.op__cast');
+  const hands = $('.op__hands');
   // the card carries the page's own monogram, words and heart: once it has risen they are the page's
   const kids = [...document.querySelectorAll('.title__card > *')];
   const lead = kids.slice(0, 3), rest = kids.slice(3);
@@ -634,6 +638,23 @@ function opening(scrub = true) {
       transform: `translate(${(on.x - w0 / 2 + w0 * 0.03).toFixed(2)}px, ${(on.y - h0 / 2 + h0 * 0.12).toFixed(2)}px)`,
       opacity: (1 - smooth(clamp01(l / 0.3))).toFixed(3),
     });
+    // the crew's hands: gloved, they hold the card by its two lower corners and lift it.
+    // They come up from below the frame and meet it (on a phone, once it has risen far
+    // enough for their sleeves to reach the frame's edge), carry it up, and let it go just
+    // before its paper is the page.
+    if (l > 0.001 && l < 0.999) {
+      const a = (tilt * Math.PI) / 180, P = cw * s * 5, hb = (ch * s) / 2;
+      const k = P / (P - hb * Math.sin(a)); // the near edge, tipped towards the camera
+      const by = y + hb * Math.cos(a) * k, bw = cw * s * k;
+      const u = bw / HANDS.cw;
+      const top = by - HANDS.y * u, tall = HANDS.h * u;
+      const reach = (1 - smooth(clamp01(l / 0.14))) * tall;
+      const go = smooth(clamp01((l - 0.8) / 0.17));
+      const dy = Math.max(reach, G.H - (top + tall), 0) + go * G.H * 0.45;
+      hands.style.transform = `translate(${(x - bw / 2 - HANDS.x * u).toFixed(2)}px, ${(top + dy).toFixed(2)}px) scale(${u.toFixed(5)})`;
+      hands.style.opacity = (smooth(clamp01(l / 0.06)) * (1 - go)).toFixed(3);
+      blur(hands, go * 6);
+    } else hands.style.opacity = '0';
     // risen all the way: the card is the page, pixel for pixel; hand over to it
     card.style.visibility = l >= 0.999 ? 'hidden' : 'visible';
   }
@@ -707,7 +728,8 @@ function motion() {
     ...(trigger ? { scrollTrigger: { trigger, start: 'top 86%' } } : {}),
   });
   rise($$('.film__title > *'), null, 0.3);
-  gsap.from('.film__cue', { opacity: 0, duration: 1.2, delay: 1.2 });
+  // its own children, so this fade-in never fights the scroll fading the cue out
+  gsap.from('.film__cue > *', { opacity: 0, duration: 1.2, delay: 1.2 });
   opening();
 
   $$('[data-up]').forEach((el) => rise(el.dataset.up === 'self' ? [el] : [...el.children], el));
