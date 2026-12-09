@@ -100,8 +100,8 @@ function ics(evs) {
 }
 
 /* ---------- the top bar ---------------------------------------------------- */
-const SCENES = [['callsheets', '04', 'Call sheets'], ['cast', '05', 'The cast'], ['goa', '06', 'Goa'], ['rsvp', '07', 'Reply']];
-const NAV = [['callsheets', 'Call Sheets'], ['cast', 'The Cast'], ['goa', 'Goa']];
+const SCENES = [['callsheets', '04', 'Call sheets'], ['goa', '05', 'Goa'], ['rsvp', '06', 'Reply']];
+const NAV = [['callsheets', 'Call Sheets'], ['goa', 'Goa']];
 function bar() {
   return `<a class="bar__mark" href="#top" aria-label="Back to the start">R <i>&amp;</i> N</a>
     <nav class="bar__nav" aria-label="Scenes">${NAV.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</nav>
@@ -333,7 +333,7 @@ function goa() {
   return `<section class="scn scn--sand" id="goa" aria-labelledby="goa-t">
     ${flank('shadow', 'l', '4%', { r: 16, d: 60 })}${flank('leaf', 'r', '70%', { r: -12, d: 130 })}
     <div class="wrap">
-      ${sh('06', 'goa-t', `${v.name}, *Goa*`)}
+      ${sh('05', 'goa-t', `${v.name}, *Goa*`)}
       <div class="loc">
         ${map()}
         <a class="btn btn--inline loc__go" href="${v.mapsUrl}" target="_blank" rel="noopener">${icon('out')}<span>Open in Maps</span></a>
@@ -367,7 +367,7 @@ function rsvp() {
     ${flank('shadow', 'l', '4%', { r: 18, d: 60 })}${flank('leaf', 'r', '78%', { r: 16, d: 130 })}
     <div class="wrap rs">
       <header class="rs__head" data-up>
-        ${sh('07', 'rsvp-t', R.title)}
+        ${sh('06', 'rsvp-t', R.title)}
         <p class="body rs__by">Kindly reply by <b>${esc(R.deadline)}</b>, whether or not you can come. It takes a minute, and it helps us set the right number of chairs on the sand.</p>
       </header>
       ${paint('hummingbird')}
@@ -448,7 +448,7 @@ function credits() {
 $('#bar').innerHTML = bar();
 $('#bar').insertAdjacentHTML('afterend', menu());
 $('#p').innerHTML = intro() + countdown() + callSheets()
-  + tear('down') + interlude() + cast()
+  + tear('down') + interlude()
   + tear('up', 'shell', { paint: 'jasmine', side: 'l' })
   + seam('sand', { paint: 'frond', side: 'r' }) + goa()
   + seam('sanddune', { paint: 'tulips', side: 'l' }) + rsvp()
