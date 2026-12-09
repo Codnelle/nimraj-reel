@@ -38,6 +38,11 @@
       transition: opacity .7s cubic-bezier(.22,1,.36,1), visibility 0s .7s; }
     .ld.ld--out { opacity: 0; visibility: hidden; }
     .ld-on, .ld-on body { overflow: hidden; }
+    /* another take, when the guest scrolls back to the top: the set fades in at once and the slate rises quicker */
+    .ld.ld--again { transition: opacity .5s cubic-bezier(.22,1,.36,1), visibility 0s; }
+    .ld.ld--again .ld__slate { animation-duration: .9s; animation-delay: .1s; }
+    .ld.ld--again .ld__stick { animation-duration: .5s; animation-delay: .7s; }
+    .ld.ld--again .ld__cue { animation-delay: .5s; }
     .no-ld .ld { display: none; }
     .ld .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .ld__bg { position: absolute; inset: -6%; display: block; background: url("data:image/webp;base64,UklGRrgBAABXRUJQVlA4IKwBAACQCgCdASpAACQAPo04lEglI6IhNVn9+KARiWMAuJwvbKoEJGixXeSlMq3XEh7LuBPb+fsWKbv246qQpfu2uGX4/IVF9MODAz0cHw1n4tY8fp/gvHhU7YE1oAVa4kAA/vzGohU9Kh0x3uJcalVuEZdXa8TcP1R8o5Hb7LdjYxGlh050x5/6N9L2KEridQDZe3KVxPVxzgkX6XGLBCPo4slrnQotrKC8VcySD5jSG89fngako54KAOLIOoSypFILiCNiq+Vju39e5zObk1OLHVmGR1fAbGz7rZvZT4cf+aXu3U3v4htHZflvnpBY39XGEijic477x1eWkSMVNoaayMbfW8wnOqAg/S1cZVMS2S94ZhSOKDmhz2m6/xRQMyn960/WWjzTPJk/p/MRcqZB0mSuC88McIuZCmdjLGx/knTpf6YhuDny650capBNFXu0kVfQMWPB7ySxf9qkuv1kFw3mXQSWmMMyfQZTBIsXe3/dZrtEukAPmisFwyLDcYKLZz9CfLhrPAZLcaNyV3vLDUABB6HaI7J7w8MD35Nvdl6j4D9mL/V/fKuy4AAAAA==") center / cover no-repeat; filter: blur(11px); }

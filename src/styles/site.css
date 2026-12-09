@@ -801,3 +801,10 @@ p { text-wrap: pretty; }
 .map__lbl { paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
 .map__lbl--sea { stroke: none; }
 .names input:not([type=radio]):not([type=checkbox]) { border-bottom: 1px solid var(--line-2); padding-bottom: 6px; }
+/* the event paintings: a rectangle whose edges melt into the paper (two feathered gradients, intersected) */
+.strip__art {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
+}
