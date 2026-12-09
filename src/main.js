@@ -230,7 +230,7 @@ const vibeArt = (e, cls = '') => VIBE[e.id] ? `<span class="strip__art${cls}" ar
 // (a swatch picture, public/img/swatch/<img>.webp, stands in for the flat colour when there is one)
 const dots = (w) => w ? `<ul class="pal" aria-label="Colour palette">${w.chips.map((c) => `<li><i style="--c:${c.hex}${c.img ? `;--img:url(${BASE}img/swatch/${c.img}.webp)` : ''}"></i><span>${esc(c.name)}</span></li>`).join('')}</ul>` : '';
 // the prints the colours come in: a round swatch for each where there is one, and its name
-const prints = (w) => w && w.prints ? `<p class="dsheet__k">Prints</p><ul class="prints">${w.prints.map((p) => `<li>${p.img ? `<img src="${BASE}img/prints/${p.img}.webp" alt="" loading="lazy" decoding="async">` : ''}<span>${esc(p.name)}</span></li>`).join('')}</ul>` : '';
+const prints = (w) => w && w.prints ? `<p class="dsheet__k">Prints</p><ul class="pal pal--prints" aria-label="Prints">${w.prints.map((p) => `<li><i style="--c:var(--shell)${p.img ? `;--img:url(${BASE}img/prints/${p.img}.webp)` : ''}"></i><span>${esc(p.name)}</span></li>`).join('')}</ul>` : '';
 function strip(it, d, n) {
   const e = it.event && EV[it.event];
   if (!e) {
