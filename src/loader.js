@@ -1,8 +1,8 @@
 /* ============================================================================
    Scene 1, the slate (markup and motion live inline in index.html so they
-   paint first). The clapper opens once and holds; once the page is ready and
-   it is fully open, it claps shut, "Action", cuts to black, and the black
-   fades to the film.
+   paint first). The slate rises in front of the palms and the stick opens and
+   holds; once the page is ready it claps shut, "Action", the slate is carried
+   out of frame to the right, and the set it stood on is the film's first frame.
    ========================================================================== */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -19,13 +19,13 @@ export async function finishLoader(ready) {
   const lenis = window.REEL?.lenis;
   lenis?.stop();
   ld.classList.add('ld--clap');
-  await sleep(620);
-  ld.classList.add('ld--cut'); // cut to black (ld-- prefix: the sea interlude owns .cut)
-  await sleep(380);
+  await sleep(560);
+  ld.classList.add('ld--go');
+  await sleep(800);
   ld.classList.add('ld--out');
   html.classList.remove('ld-on');
   lenis?.start();
   try { sessionStorage.setItem('reel-ld', '1'); } catch { /* private mode */ }
-  await sleep(850);
+  await sleep(750);
   ld.remove();
 }

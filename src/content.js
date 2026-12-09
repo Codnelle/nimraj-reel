@@ -8,7 +8,7 @@
 
 const WEDDING = {
   couple: { a: 'Rajat', b: 'Nimisha' },
-  families: { a: 'Dhiris', b: 'Jadhav' },
+  families: { a: 'Dhir', b: 'Jadhav' },
   location: 'Goa',
   dates: {
     short: '26–27 FEB 2027',
@@ -41,14 +41,14 @@ const WEDDING = {
 
 
   slate: [
-    ['Producers', 'The Dhiris & Jadhav families'],
+    ['Producers', 'The Dhir & Jadhav families'],
     ['Cast', 'Rajat {heart} Nimisha'],
     ['Location', 'Goa'],
     ['Date', '26–27 Feb 2027'],
   ],
 
   coldOpen: {
-    titleCard: 'The Dhiris & Jadhav families present',
+    titleCard: 'The Dhir & Jadhav families present',
     dateline: '26 & 27 February 2027 · Goa',
   },
 
@@ -300,7 +300,7 @@ const WEDDING = {
 
   credits: [
     { role: 'Starring', name: 'Rajat & Nimisha', big: true },
-    { role: 'Produced by', name: 'The Dhiris & Jadhav families' },
+    { role: 'Produced by', name: 'The Dhir & Jadhav families' },
     { role: 'On location', name: 'Goa, February 2027' },
     { role: 'And', name: 'You, for being in it', em: true },
   ],

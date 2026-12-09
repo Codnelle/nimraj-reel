@@ -418,7 +418,7 @@ function rsvp() {
 /* ---------- scene 09: end credits ------------------------------------------ */
 // set like a film's crawl: the role on the left of a centre line, the name on the right
 const CREDITS = () => [
-  ['Produced by', 'The Dhiris &amp; Jadhav families'],
+  ['Produced by', 'The Dhir &amp; Jadhav families'],
   ['On location', `${esc(W.venue.name)}<br>${esc(W.venue.area)}`],
   ['Principal photography', '26 &amp; 27 February 2027'],
   ['Wardrobe', 'Yours. See the <a href="#callsheets">call sheets</a>'],
