@@ -100,8 +100,8 @@ const WEDDING = {
       grade: 'haldi',
       img: 'hands',
       wardrobe: {
-        line: 'Tropical western resort wear.',
-        detail: 'Sundresses, linen shirts, florals and bright prints: light, easy clothes for an afternoon by the pool. Wear something you won’t mind getting a little turmeric on.',
+        line: 'Tropical Western Printed Resort wear.',
+        detail: 'Sundresses, linen shirts, florals and bright prints: light, easy clothes for an afternoon by the pool.',
         chips: [
           { name: 'Marigold', hex: '#E9A93A' },
           { name: 'Leaf', hex: '#6E8B4E' },
@@ -207,14 +207,14 @@ const WEDDING = {
       short: 'Sat 27',
       date: 'Saturday 27 February',
       iso: '2027-02-27',
+      // the whole day is one call sheet: one place, one wardrobe, one palette (the wedding's),
+      // then the order of the day. TODO: the Varmala's time.
+      sheet: { event: 'wedding', venue: 'Beach side lawn' },
       items: [
-        { time: '8:00 AM', name: 'Breakfast' },
-        { time: '12:00 PM', name: 'Lunch' },
-        { time: '1:00 PM', name: 'Baarat', event: 'baarat', key: true },
-        { time: '3:30 PM', until: '7:00 PM', name: 'The Wedding', event: 'wedding', key: true },
-        { time: '6:00 PM', name: 'High tea', event: 'hightea', key: true },
+        { time: '1:00 PM', name: 'Baarat' },
+        { time: null, name: 'Varmala' },
+        { time: '3:30 PM', until: '7:00 PM', name: 'Wedding' },
         { time: '7:30 PM', until: '10:30 PM', name: 'Meet & greet' },
-        { time: '9:30 PM', name: 'Dinner' },
       ],
     },
     {
@@ -241,6 +241,8 @@ const WEDDING = {
   },
   // Road distances from OpenStreetMap routing (Dec 2026); drive times allow for
   // ordinary traffic.
+  // the nearest railway station: Thivim, on the Konkan Railway, about 22 km by road
+  station: { name: 'Thivim', code: 'THVM', km: 22, lat: 15.619, lon: 73.872 },
   airports: [
     {
       id: 'gox',

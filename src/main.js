@@ -97,8 +97,8 @@ function ics(evs) {
 }
 
 /* ---------- the top bar ---------------------------------------------------- */
-const SCENES = [['invite', '04', 'The invitation'], ['cast', '05', 'The cast'], ['callsheets', '06', 'Call sheets'], ['goa', '07', 'Goa'], ['faq', 'FAQ', 'Good to know'], ['rsvp', '08', 'Reply']];
-const NAV = [['cast', 'The Cast'], ['callsheets', 'Call Sheets'], ['goa', 'Goa'], ['faq', 'FAQ']];
+const SCENES = [['callsheets', '04', 'Call sheets'], ['cast', '05', 'The cast'], ['goa', '06', 'Goa'], ['rsvp', '07', 'Reply']];
+const NAV = [['callsheets', 'Call Sheets'], ['cast', 'The Cast'], ['goa', 'Goa']];
 function bar() {
   return `<a class="bar__mark" href="#top" aria-label="Back to the start">R <i>&amp;</i> N</a>
     <nav class="bar__nav" aria-label="Scenes">${NAV.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</nav>
@@ -146,6 +146,9 @@ function intro() {
           ${monogram('mono--title')}
           <p class="title__inv"><span>You are</span> Invited</p>
           ${heart('hr--title')}
+          <p class="title__req">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families request the pleasure of your company at the wedding of</p>
+          <p class="title__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
+          <p class="title__when">Friday 26 &amp; Saturday 27 February 2027<span> · </span><span>Dallas Beach Resort, Goa</span></p>
         </div>
       </div>
     </div>
@@ -160,29 +163,11 @@ const pic = (n, alt, sizes = '100vw') => `<img src="${BASE}img/take/${n}-sm.webp
 // a watercolour, painted straight onto the paper (no box): one per screen
 const paint = (n, cls = '') => `<img class="wc wc--${n} ${cls}" src="${BASE}img/take/${n}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" data-wc>`;
 
-/* ---------- scene 04: the invitation, as a page of the script ---------------- */
-function invitation() {
+/* ---------- the countdown, under the title page ------------------------------ */
+function countdown() {
   const I = W.invitation;
-  return `<section class="scn scn--invite" id="invite" aria-labelledby="invite-t">
-    ${shade('r')}${flank('leaf', 'l', '52%', { r: -10, d: 110 })}${flank('shadow', 'r', '74%', { r: -24, d: 60 })}
+  return `<section class="scn scn--count" id="invite" aria-label="Time until the Haldi">
     <div class="wrap">
-      ${sh('04', 'invite-t', I.title)}
-      <div class="inv">
-        <figure class="inv__ph" data-ph>
-          ${pic('paper', 'The invitation on cotton paper, painted with a hummingbird and tulips, beside jasmine, a ribbon and an old key, in the late sun', '(min-width: 900px) 38vw, 88vw')}
-        </figure>
-        <article class="script" data-up>
-          ${paint('lily')}
-          <i class="script__holes" aria-hidden="true"></i>
-          <p class="script__fade">Fade in:</p>
-          <p class="script__slug"><span>4</span>${esc(I.slug)}<span>4</span></p>
-          <p class="script__act">${esc(I.action)}</p>
-          <p class="script__cue">${esc(I.cue)}</p>
-          <p class="script__par">${esc(I.parenthetical)}</p>
-          <div class="script__dlg">${I.note.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-          <p class="script__cut">Cut to:</p>
-        </article>
-      </div>
       <div class="cd" role="timer" aria-label="Time until the Haldi, the first event">
         <p class="cd__l"><b>${esc(I.countdownLabel)}</b><span>${esc(I.countdownWhen)}</span></p>
         <div class="cd__n">${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}</div>
@@ -195,7 +180,7 @@ function invitation() {
 function interlude() {
   return `<section class="cut" aria-label="An interlude: the sea">
     <figure class="cut__ph" data-pan>${pic('sea', 'Sea-glass water running up over warm sand')}</figure>
-    <p class="cut__burn" aria-hidden="true"><span>SC. 04A</span><span>EXT. The sea · late sun</span></p>
+    <p class="cut__burn" aria-hidden="true"><span>SC. 03A</span><span>EXT. The sea · late sun</span></p>
   </section>`;
 }
 
@@ -231,25 +216,26 @@ const span = (it) => (it.time ? `${it.time}${it.until ? ` – ${it.until}` : ''}
 const light = (t) => { const m = mins(t); return m == null ? null : m < 17 * 60 ? 'Day' : m < 19 * 60 ? 'Dusk' : 'Night'; };
 const ie = (v) => (v ? (/hall|room/i.test(v) ? 'Int.' : 'Ext.') : null);
 
+// each event's painting (public/img/fest): the couple's own art can replace these
+const VIBE = { haldi: 'haldi-wide-1280.webp', sangeet: 'sangeet-wide-1280.webp', wedding: 'sundowner-wide-1280.webp', baarat: 'baarat-wide-1280.webp', hightea: 'hightea-wide-1280.webp' };
 function strip(it, d, n) {
   const e = it.event && EV[it.event];
   if (!e) {
-    return `<li class="strip strip--minor" data-t="${it.time || ''}"><time>${esc(it.time || 'TBC')}</time><span>${esc(it.name)}${it.note ? ` <i>${esc(it.note)}</i>` : ''}<b class="now" hidden>Rolling now</b></span></li>`;
+    return `<li class="strip strip--minor" data-t="${it.time || ''}"><time>${esc(it.time ? span(it) : 'Time to follow')}</time><span>${esc(it.name)}${it.note ? ` <i>${esc(it.note)}</i>` : ''}<b class="now" hidden>Rolling now</b></span></li>`;
   }
   const w = e.wardrobe, lt = light(it.time);
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   // costume department swatches: little squares of cloth, named
-  const sw = w ? `<ul class="sw" aria-label="Colours to wear">${w.chips.map((c) => `<li><i style="--c:${c.hex}"></i>${esc(c.name)}</li>`).join('')}</ul>` : '';
+  const sw = w ? `<ul class="sw" aria-label="Colours to wear">${w.chips.map((c) => `<li title="${esc(c.name)}"><i style="--c:${c.hex}"></i><span class="vh">${esc(c.name)}</span></li>`).join('')}</ul>` : '';
   const forbid = w && w.forbid ? `<p class="call__no"><i style="--c:${w.forbid.hex}"></i><span><b>No ${esc(w.forbid.name.toLowerCase())}, please.</b> ${esc(w.forbid.reason)}</span></p>` : '';
-  const cal = it.time ? `<a class="act" href="${ics([{ ...it, ...e, iso: d.iso, time: it.time, until: it.until }])}" download="${e.id}.ics">${icon('cal')}<span>Add to calendar</span></a>` : '';
+  // a painting of the event, so guests get its feel at a glance
+  const vibe = VIBE[e.id] ? `<span class="strip__art" aria-hidden="true"><img src="${BASE}img/fest/${VIBE[e.id]}" alt="" loading="lazy" decoding="async"></span>` : '';
   return `<li class="strip strip--${(lt || 'tbc').toLowerCase()}" id="${e.id}" data-t="${it.time || ''}">
     <details>
       <summary>
         <span class="strip__no" aria-hidden="true">${n}</span>
-        <time class="strip__time">${esc(span(it))}</time>
         <span class="strip__what"><b class="strip__name">${esc(e.name)}</b><span class="strip__kick">${esc(e.kicker)}</span><b class="now" hidden>Rolling now</b></span>
-        <span class="strip__where">${esc(e.venue || 'Place to be confirmed')}</span>
-        <span class="strip__set" aria-hidden="true">${[ie(e.venue), lt].filter(Boolean).join(' ')}</span>
+        ${vibe}
         <span class="strip__open"><span class="vh">Call sheet for ${esc(e.name)}</span>${icon('plus')}</span>
       </summary>
       <div class="call">
@@ -259,17 +245,31 @@ function strip(it, d, n) {
           ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
         </dl>
         ${w ? `${sw}${forbid}<p class="call__more">${esc(w.detail)}</p>` : ''}
-        <p class="call__acts">${cal}<a class="act" href="${W.venue.mapsUrl}" target="_blank" rel="noopener">${icon('out')}<span>Directions</span></a></p>
       </div>
     </details>
   </li>`;
 }
 
+// a day that is one call sheet (day two): its painting, its place, its wardrobe and palette
+function daySheet(d) {
+  const e = EV[d.sheet.event], w = e.wardrobe;
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  return `<div class="dsheet">
+    ${VIBE[e.id] ? `<span class="strip__art dsheet__art" aria-hidden="true"><img src="${BASE}img/fest/${VIBE[e.id]}" alt="" loading="lazy" decoding="async"></span>` : ''}
+    <dl class="rows">
+      ${row('Location', `${esc(d.sheet.venue)}, ${esc(W.venue.name)}`)}
+      ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
+    </dl>
+    ${w ? `<p class="dsheet__k">Colour palette</p><ul class="sw" aria-label="Colours to wear">${w.chips.map((c) => `<li title="${esc(c.name)}"><i style="--c:${c.hex}"></i><span class="vh">${esc(c.name)}</span></li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+
 function board(d, i) {
-  const wrapDay = !d.items.some((it) => it.event);
+  const wrapDay = !d.sheet && !d.items.some((it) => it.event);
   let n = 0;
   return `<section class="board${wrapDay ? ' board--wrap' : ''}" data-iso="${d.iso}" aria-labelledby="day-${i + 1}" data-up="self">${i === 0 ? tuck('jasmine', 'tl') : i === 1 ? tuck('tulips', 'tr') : ''}
     <h3 class="board__head" id="day-${i + 1}"><span class="board__day">${wrapDay ? 'Farewell' : `Day ${['one', 'two', 'three'][i]}`}</span><span class="board__date">${esc(d.date)} 2027</span></h3>
+    ${d.sheet ? daySheet(d) : ''}
     <ol class="strips">${d.items.map((it) => strip(it, d, it.event ? `6.${i + 1}${String.fromCharCode(65 + n++)}` : '')).join('')}</ol>
   </section>`;
 }
@@ -278,7 +278,7 @@ function callSheets() {
   return `<section class="scn" id="callsheets" aria-labelledby="cs-t">
     ${flank('leaf', 'r', '1%', { r: 12, d: 120 })}${flank('shadow', 'l', '28%', { r: 20, d: 60 })}${flank('leaf', 'l', '64%', { r: -16, d: 140 })}${flank('shadow', 'r', '80%', { r: -18, d: 60 })}
     <div class="wrap">
-      ${sh('06', 'cs-t', 'Two days *in Goa*')}
+      ${sh('04', 'cs-t', 'Two days *by the sea*')}
       <p class="body cs__lede" data-up="self">Tap an event for its time, its place and what to wear. All times are Goa time.</p>
       <figure class="pano" data-pano>
         <div class="pano__ph">${pic('table', 'A long table laid on the sand at dusk: tuberose, candles and cane chairs, the sea behind', '(min-width: 1240px) 1180px, 100vw')}</div>
@@ -297,16 +297,21 @@ function map() {
   const sea = `M0 0H${coast[0][0]}${coast.map(([x, y]) => `L${x} ${y}`).join('')}L${coast.at(-1)[0]} 360H0Z`;
   const line = `M${coast.map(([x, y]) => `${x} ${y}`).join('L')}`;
   const V = geo(15.64, 73.716);
-  const air = [{ ...W.airports[0], p: geo(15.722, 73.865), dx: 10, dy: -8, a: 'start' }, { ...W.airports[1], p: geo(15.381, 73.831), dx: 12, dy: 18, a: 'start' }];
+  const air = [{ ...W.airports[0], p: geo(15.722, 73.865), dx: 10, dy: -26, a: 'end' }, { ...W.airports[1], p: geo(15.381, 73.831), dx: 12, dy: 18, a: 'start' }];
+  // the nearest railway station, on the Konkan line
+  const T = W.station, TP = geo(T.lat, T.lon);
   return `<figure class="map" data-up="self">
     <svg viewBox="0 0 320 360" role="img" aria-labelledby="map-t">
-      <title id="map-t">Map of North Goa: Dallas Beach Resort on the coast at Ashvem; Mopa airport 33 km by road to the north-east; Dabolim airport 59 km to the south.</title>
+      <title id="map-t">Map of North Goa: Dallas Beach Resort on the coast at Ashvem; Mopa airport 33 km by road to the north-east; Thivim railway station ${W.station.km} km by road to the east; Dabolim airport 59 km to the south.</title>
       <path class="map__sea" d="${sea}"/>
       <path class="map__coast" d="${line}"/>
       <text class="map__lbl map__lbl--sea" x="34" y="250">Arabian Sea</text>
       ${air.map((a) => `<path class="map__route" d="M${a.p[0]} ${a.p[1]}L${V[0]} ${V[1]}"/>
         <circle class="map__air" cx="${a.p[0]}" cy="${a.p[1]}" r="5"/>
         <text class="map__lbl" x="${a.p[0] + a.dx}" y="${a.p[1] + a.dy}" text-anchor="${a.a}"><tspan font-weight="700">${esc(a.name)} ${a.code}</tspan><tspan x="${a.p[0] + a.dx}" dy="13">${a.km} km by road</tspan></text>`).join('')}
+      <path class="map__route" d="M${TP[0]} ${TP[1]}L${V[0]} ${V[1]}"/>
+      <rect class="map__rail" x="${TP[0] - 5}" y="${TP[1] - 5}" width="10" height="10"/>
+      <text class="map__lbl" x="${TP[0] + 4}" y="${TP[1] + 22}" text-anchor="end"><tspan font-weight="700">${esc(T.name)} ${T.code}</tspan><tspan x="${TP[0] + 4}" dy="13">${T.km} km by road</tspan></text>
       <circle class="map__ring" cx="${V[0]}" cy="${V[1]}" r="11"/>
       <circle class="map__here" cx="${V[0]}" cy="${V[1]}" r="5"/>
       <text class="map__lbl map__lbl--here" x="${V[0] + 16}" y="${V[1] + 4}">The resort</text>
@@ -320,19 +325,10 @@ function goa() {
   return `<section class="scn scn--sand" id="goa" aria-labelledby="goa-t">
     ${flank('shadow', 'l', '4%', { r: 16, d: 60 })}${flank('leaf', 'r', '70%', { r: -12, d: 130 })}
     <div class="wrap">
-      ${sh('07', 'goa-t', `${v.name}, *Goa*`)}
+      ${sh('06', 'goa-t', `${v.name}, *Goa*`)}
       <div class="loc">
         ${map()}
-        <div class="loc__txt" data-up>
-          <p class="body loc__line">${esc(v.line)}.</p>
-          <dl class="rows rows--read">
-            <div><dt>Address</dt><dd>${esc(v.name)}, ${esc(v.area)} <button class="act act--inline" type="button" data-copy="${esc(`${v.name}, ${v.area}`)}">${icon('copy')}<span>Copy</span></button></dd></div>
-            <div><dt>Stay</dt><dd>${v.stay ? esc(v.stay) : 'Room details to follow'}</dd></div>
-            <div><dt>Weather</dt><dd>${esc(v.weather)}</dd></div>
-          </dl>
-          <ul class="air">${W.airports.map((a) => `<li><a href="${a.directions}" target="_blank" rel="noopener"><span><b>From ${esc(a.name)} (${a.code})</b>${a.km} km, ${esc(a.time)} by car</span>${icon('arrow')}<span class="vh"> (directions open in Google Maps)</span></a></li>`).join('')}</ul>
-          <a class="btn btn--inline" href="${v.mapsUrl}" target="_blank" rel="noopener">${icon('out')}<span>Open in Maps</span></a>
-        </div>
+        <a class="btn btn--inline loc__go" href="${v.mapsUrl}" target="_blank" rel="noopener">${icon('out')}<span>Open in Maps</span></a>
       </div>
     </div>
   </section>`;
@@ -363,7 +359,7 @@ function rsvp() {
     ${flank('shadow', 'l', '4%', { r: 18, d: 60 })}${flank('leaf', 'r', '78%', { r: 16, d: 130 })}
     <div class="wrap rs">
       <header class="rs__head" data-up>
-        ${sh('08', 'rsvp-t', R.title)}
+        ${sh('07', 'rsvp-t', R.title)}
         <p class="body rs__by">Kindly reply by <b>${esc(R.deadline)}</b>, whether or not you can come. It takes a minute, and it helps us set the right number of chairs on the sand.</p>
       </header>
       ${paint('hummingbird')}
@@ -373,7 +369,10 @@ function rsvp() {
         <div class="slip__in">
           <p class="reply__err" role="alert"></p>
           <div class="reply__body">
-            <div class="ln"><label class="ln__k" for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength="120" aria-describedby="err-name" required>${err('name')}</div>
+            <fieldset class="ln ln--set"><legend class="ln__k">Names of the guests</legend>
+              <ol class="names"><li><input id="f-name" name="guest" autocomplete="name" maxlength="120" placeholder="Your name" aria-label="Guest 1, your name" aria-describedby="err-name" required></li></ol>
+              <button class="add" type="button" data-add-guest>${icon('plus')}<span>Add a guest</span></button>${err('name')}
+            </fieldset>
             <fieldset class="ln ln--set"><legend class="ln__k">Will you join us?</legend>
               <div class="pick">
                 <label><input type="radio" name="coming" value="yes"><span>Joyfully, yes</span></label>
@@ -384,9 +383,11 @@ function rsvp() {
               <fieldset class="ln ln--set"><legend class="ln__k">Which days</legend>
                 <div class="ticks">${R.days.map((d) => `<label class="tick"><input type="checkbox" name="${d.key}"><span><i></i><b>${esc(d.label)} · ${esc(d.date)}</b><em>${esc(d.what)}</em></span></label>`).join('')}</div>${err('days')}
               </fieldset>
-              <div class="ln"><label class="ln__k" for="f-guests">How many of you, with you</label>
-                <div class="step"><button type="button" data-step="-1" aria-label="One fewer">−</button><input id="f-guests" name="guests" type="number" inputmode="numeric" min="1" max="${R.maxGuests}" value="1" aria-describedby="err-guests"><button type="button" data-step="1" aria-label="One more">+</button></div>${err('guests')}
-              </div>
+              <fieldset class="ln ln--set"><legend class="ln__k">ID proof, one for each guest</legend>
+                <ul class="ids" aria-live="polite"></ul>
+                <label class="add add--file">${icon('plus')}<span>Attach an ID</span><input class="vh" type="file" name="ids" accept="image/*,application/pdf" multiple aria-describedby="err-ids ids-help"></label>
+                <p class="ln__help" id="ids-help">A photo or PDF of an Aadhaar card, passport or driving licence. Only the two families see these; the resort needs them at check-in.</p>${err('ids')}
+              </fieldset>
               <fieldset class="ln ln--set"><legend class="ln__k">Food</legend>
                 <div class="pick pick--three">${R.food.map((o) => `<label><input type="radio" name="food" value="${esc(o.value)}"><span>${esc(o.label)}</span></label>`).join('')}</div>
                 <p class="ln__help">Coming as a mixed party? Choose for most of you, and tell us the rest in the note.</p>${err('food')}
@@ -438,12 +439,11 @@ function credits() {
 
 $('#bar').innerHTML = bar();
 $('#bar').insertAdjacentHTML('afterend', menu());
-$('#p').innerHTML = intro() + invitation()
+$('#p').innerHTML = intro() + countdown() + callSheets()
   + tear('down') + interlude() + cast()
-  + tear('up', 'shell', { paint: 'jasmine', side: 'l' }) + callSheets()
+  + tear('up', 'shell', { paint: 'jasmine', side: 'l' })
   + seam('sand', { paint: 'frond', side: 'r' }) + goa()
-  + seam('unsand', { paint: 'tulips', side: 'l' }) + faq()
-  + seam('dune', { shadow: 'r' }) + rsvp()
+  + seam('sanddune', { paint: 'tulips', side: 'l' }) + rsvp()
   + tear('down', 'dune') + credits();
 
 // the countdown to the Haldi (Goa time is in the date itself)
@@ -536,7 +536,8 @@ function opening(scrub = true) {
   const card = $('.op__card'), face = $('.op__face'), sun = $('.op__sun'), cast = $('.op__cast');
   // the card carries the page's own monogram, words and heart: once it has risen they are the page's
   const kids = [...document.querySelectorAll('.title__card > *')];
-  const lead = kids; // the card says only that you are invited
+  // the card on the sand says only that you are invited; the rest of the page's words follow
+  const lead = kids.slice(0, 3), rest = kids.slice(3);
   const st = { walk: 0, push: 0, lift: 0 };
   let G = {}, F;
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -656,6 +657,7 @@ function opening(scrub = true) {
     .to(st, { lift: 1, duration: UP - 0.5 }, 0.5)
     .set('.op__paper', { opacity: 1 }, UP)
     .set(lead, { opacity: 1 }, UP)
+    .fromTo(rest, { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01)
     // once the card is the page, it is dressed: its frame, and the flowers gathered at its corners
     .fromTo('.title__dress', { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, UP + 0.03);
   tl.set({}, {}, 1);
