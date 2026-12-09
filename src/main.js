@@ -61,6 +61,12 @@ const seam = (tone, { paint: n = null, side = 'r', shadow = n ? (side === 'r' ? 
 // (down: the paper above hangs over the scene below; up: the paper below reaches over the scene above)
 const tear = (dir, tone = 'shell', { paint: n = null, side = 'l' } = {}) => `<div class="tear tear--${dir} tear--${tone}" aria-hidden="true"><div class="tear__edge"><i></i></div>${n ? `<div class="seam__paint seam__paint--${side} seam__paint--${n}" data-par="0.45">${paint(n)}</div>` : ''}</div>`;
 const shade = (side = 'r') => `<img class="palmshade palmshade--${side}" src="${BASE}img/take/frond.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
+// the set dressing on a scene's edges: painted palm fronds and flowers, and the fronds' soft
+// shadows, each drifting at its own depth as the scene passes, so every scene is framed in greenery
+const FL = { leaf: 'frond', shadow: 'frond', night: 'frond', jasmine: 'jasmine', tulips: 'tulips', lily: 'lily' };
+const flank = (kind, side, at, { r = 0, d = 90 } = {}) => `<div class="flank flank--${side} flank--${kind}" style="--at:${at};--r:${r}deg" data-drift="${d}" aria-hidden="true"><img src="${BASE}img/take/${FL[kind]}.webp" alt="" loading="lazy" decoding="async"></div>`;
+// a flower tucked into the corner of a card, the way stationery is sent with a sprig in it
+const tuck = (n, corner) => `<img class="tuck tuck--${corner} tuck--${n}" src="${BASE}img/take/${n}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
 // a drawn icon, one stroke weight throughout
 const ICON = {
   plus: '<path d="M8 2v12M2 8h12"/>',
@@ -134,6 +140,11 @@ function intro() {
       </div>
       <p class="film__cue" aria-hidden="true">Scroll<i></i></p>
       <div class="title">
+        <div class="title__dress" aria-hidden="true">
+          <i class="title__frame"></i>
+          <div class="bq bq--tl"><img class="bq__frond" src="${BASE}img/take/frond.webp" alt=""><img class="bq__jasmine" src="${BASE}img/take/jasmine.webp" alt=""></div>
+          <div class="bq bq--br"><img class="bq__frond" src="${BASE}img/take/frond.webp" alt=""><img class="bq__tulips" src="${BASE}img/take/tulips.webp" alt=""><img class="bq__lily" src="${BASE}img/take/lily.webp" alt=""></div>
+        </div>
         <div class="title__card">
           ${monogram('mono--title')}
           <p class="title__inv"><span>You are</span> Invited</p>
@@ -159,7 +170,7 @@ const paint = (n, cls = '') => `<img class="wc wc--${n} ${cls}" src="${BASE}img/
 function invitation() {
   const I = W.invitation;
   return `<section class="scn scn--invite" id="invite" aria-labelledby="invite-t">
-    ${shade('r')}
+    ${shade('r')}${flank('leaf', 'l', '52%', { r: -10, d: 110 })}${flank('shadow', 'r', '74%', { r: -24, d: 60 })}
     <div class="wrap">
       ${sh('04', 'invite-t', I.title)}
       <div class="inv">
@@ -203,6 +214,7 @@ function cast() {
   const own = S.frames.filter((f) => f.img);
   const frames = own.length ? own.map((f) => ({ src: `${BASE}img/story/${f.img}.webp`, alt: f.caption || '', year: f.year })) : STAND.map(([n, alt]) => ({ n, alt }));
   return `<section class="scn scn--night" id="cast" aria-labelledby="cast-t">
+    ${flank('night', 'r', '2%', { r: -6, d: 70 })}${flank('night', 'l', '58%', { r: 14, d: 120 })}
     <div class="wrap">
       ${sh('05', 'cast-t', S.title)}
       <p class="body cast__lede" data-up="self">${esc(S.intro)}</p>
@@ -262,14 +274,15 @@ function strip(it, d, n) {
 function board(d, i) {
   const wrapDay = !d.items.some((it) => it.event);
   let n = 0;
-  return `<section class="board${wrapDay ? ' board--wrap' : ''}" data-iso="${d.iso}" aria-labelledby="day-${i + 1}" data-up="self">
-    <h3 class="board__head" id="day-${i + 1}"><b>${wrapDay ? 'Wrap' : `Day ${two(i + 1)}`}</b><span>${esc(d.date)} 2027</span></h3>
+  return `<section class="board${wrapDay ? ' board--wrap' : ''}" data-iso="${d.iso}" aria-labelledby="day-${i + 1}" data-up="self">${i === 0 ? tuck('jasmine', 'tl') : i === 1 ? tuck('tulips', 'tr') : ''}
+    <h3 class="board__head" id="day-${i + 1}"><span class="board__day">${wrapDay ? 'Farewell' : `Day ${['one', 'two', 'three'][i]}`}</span><span class="board__date">${esc(d.date)} 2027</span></h3>
     <ol class="strips">${d.items.map((it) => strip(it, d, it.event ? `6.${i + 1}${String.fromCharCode(65 + n++)}` : '')).join('')}</ol>
   </section>`;
 }
 
 function callSheets() {
   return `<section class="scn" id="callsheets" aria-labelledby="cs-t">
+    ${flank('leaf', 'r', '1%', { r: 12, d: 120 })}${flank('shadow', 'l', '28%', { r: 20, d: 60 })}${flank('leaf', 'l', '64%', { r: -16, d: 140 })}${flank('shadow', 'r', '80%', { r: -18, d: 60 })}
     <div class="wrap">
       ${sh('06', 'cs-t', 'Two days *in Goa*')}
       <p class="body cs__lede" data-up="self">Tap an event for its time, its place and what to wear. All times are Goa time.</p>
@@ -311,6 +324,7 @@ function map() {
 function goa() {
   const v = W.venue;
   return `<section class="scn scn--sand" id="goa" aria-labelledby="goa-t">
+    ${flank('shadow', 'l', '4%', { r: 16, d: 60 })}${flank('leaf', 'r', '70%', { r: -12, d: 130 })}
     <div class="wrap">
       ${sh('07', 'goa-t', `${v.name}, *Goa*`)}
       <div class="loc">
@@ -334,6 +348,7 @@ function goa() {
 function faq() {
   const c = W.contact;
   return `<section class="scn" id="faq" aria-labelledby="faq-t">
+    ${flank('leaf', 'l', '6%', { r: 8, d: 120 })}${flank('shadow', 'r', '44%', { r: -22, d: 60 })}
     <div class="wrap faq">
       <header class="faq__head" data-up>
         ${sh('—', 'faq-t', 'Good to *know*', 'sh--plain')}
@@ -351,6 +366,7 @@ function rsvp() {
   const R = W.rsvp;
   const err = (n) => `<p class="ln__err" id="err-${n}"></p>`;
   return `<section class="scn scn--dune" id="rsvp" aria-labelledby="rsvp-t">
+    ${flank('shadow', 'l', '4%', { r: 18, d: 60 })}${flank('leaf', 'r', '78%', { r: 16, d: 130 })}
     <div class="wrap rs">
       <header class="rs__head" data-up>
         ${sh('08', 'rsvp-t', R.title)}
@@ -358,6 +374,7 @@ function rsvp() {
       </header>
       ${paint('hummingbird')}
       <form class="slip" id="rsvp-form" novalidate data-up="self">
+        ${tuck('lily', 'tr')}
         <header class="slip__bar"><b>Call time</b><span>Confirmation</span><span class="slip__sc">SC. 08</span></header>
         <div class="slip__in">
           <p class="reply__err" role="alert"></p>
@@ -409,6 +426,7 @@ const CREDITS = () => [
 ];
 function credits() {
   return `<footer class="credits" id="credits" aria-label="End credits">
+    ${flank('night', 'l', '8%', { r: 10, d: 160 })}${flank('night', 'r', '48%', { r: -10, d: 200 })}
     <div class="credits__view">
       <div class="credits__roll">
         <div class="cr__lead"><p class="cr__role">Starring</p><p class="cr__star">${esc(W.couple.a)} <i>&amp;</i> ${esc(W.couple.b)}</p></div>
@@ -645,7 +663,9 @@ function opening(scrub = true) {
     .to(st, { lift: 1, duration: UP - 0.5 }, 0.5)
     .set('.op__paper', { opacity: 1 }, UP)
     .set(lead, { opacity: 1 }, UP)
-    .fromTo(rest, { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01);
+    .fromTo(rest, { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01)
+    // once the card is the page, it is dressed: its frame, and the flowers gathered at its corners
+    .fromTo('.title__dress', { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, UP + 0.03);
   tl.set({}, {}, 1);
   render();
 }
@@ -694,6 +714,11 @@ function motion() {
   headings(REEL);
   guide(`${BASE}img/take/hummingbird.webp`);
 
+  // the set dressing: each layer on a scene's edge drifts against it at its own depth
+  $$('[data-drift]').forEach((el) => {
+    const d = +el.dataset.drift;
+    gsap.fromTo(el, { y: d }, { y: -d, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
   // the seams: the palm's shade drifts slower than the page (far away), the sprig faster (close by)
   $$('[data-par]').forEach((el) => {
     const k = +el.dataset.par, s = el.closest('.seam, .tear'), h = () => Math.max(s.offsetHeight, 260);

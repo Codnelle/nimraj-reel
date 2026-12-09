@@ -35,8 +35,12 @@
     .ld.ld--out { opacity: 0; visibility: hidden; }
     .ld-on, .ld-on body { overflow: hidden; }
     .no-ld .ld { display: none; }
-    .ld__bg { position: absolute; inset: -4%; z-index: -1; display: block; filter: blur(5px) brightness(.62) saturate(.9); transform: scale(1.04); }
-    .ld__bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* behind the slate, the opening's first frame (the path between the palms) through frosted
+       glass: a 64px thumbnail inlined here, so it is there on the first paint, then blurred */
+    .ld__bg { position: absolute; inset: -6%; z-index: -1; display: block; background: #3A3626 url("data:image/webp;base64,UklGRrgBAABXRUJQVlA4IKwBAACQCgCdASpAACQAPo04lEglI6IhNVn9+KARiWMAuJwvbKoEJGixXeSlMq3XEh7LuBPb+fsWKbv246qQpfu2uGX4/IVF9MODAz0cHw1n4tY8fp/gvHhU7YE1oAVa4kAA/vzGohU9Kh0x3uJcalVuEZdXa8TcP1R8o5Hb7LdjYxGlh050x5/6N9L2KEridQDZe3KVxPVxzgkX6XGLBCPo4slrnQotrKC8VcySD5jSG89fngako54KAOLIOoSypFILiCNiq+Vju39e5zObk1OLHVmGR1fAbGz7rZvZT4cf+aXu3U3v4htHZflvnpBY39XGEijic477x1eWkSMVNoaayMbfW8wnOqAg/S1cZVMS2S94ZhSOKDmhz2m6/xRQMyn960/WWjzTPJk/p/MRcqZB0mSuC88McIuZCmdjLGx/knTpf6YhuDny650capBNFXu0kVfQMWPB7ySxf9qkuv1kFw3mXQSWmMMyfQZTBIsXe3/dZrtEukAPmisFwyLDcYKLZz9CfLhrPAZLcaNyV3vLDUABB6HaI7J7w8MD35Nvdl6j4D9mL/V/fKuy4AAAAA==") center / cover no-repeat;
+      filter: blur(11px) saturate(1.08) brightness(.9); }
+    .ld__bg::after { content: ''; position: absolute; inset: 0; background: rgba(246, 241, 234, .1); }
+    @media (max-aspect-ratio: 1/1) and (max-width: 1023px) { .ld__bg { background-image: url("data:image/webp;base64,UklGRrABAABXRUJQVlA4IKQBAAAQCwCdASokAEAAPpE8mkglo6KhMBqtULASCWUAtyWTxChqldEIRurfoSH43coNFBr55HDOE/8hAGW37RlWyQW79ButNAE+S7/NA2BCwfvbiWp0D8C/utS4jg1kdINpXJogAP79AriUONQL7sZSbjaWFbUnscu5Dk/WqTe3DaxJKsSWif0utwLesGh1u5kx2fR1sxlMt3Ax/KsPWsvXO6Ug3pdBmpZYVPz0w/FfVRrxVIpuF55pXDQSBSHVt76y0WNjFBFY0/CWnNgBdiSy1/3HzdMauHXUc26HQ21LIyrSPTwA23U7tW+OPIB5O5DQniUFyTlOgWTT+KSkh7MLUc/EWTLbxAADd9Cw6BYavxaixStRaDfIWqJ827cRs1/CEmjVKqdejvXP8iEMe7pUYR4++aaxjIJNokL4Ijj2PbWWXoJtNlTrJ6ibJwDLDiu0ciFsxRYcx/jSn8e8V8ljntxqpyLbX3j9qwG5/U6pOr7ZaS+ixvtgwxIZ0c5yKxivKscRU+VMOGlPQ9LWbFk+QVvD5ukPlmDISe7KCd3oD10L0ZpCAAA="); } }
     .ld__board { width: min(88vw, 640px); height: auto; overflow: visible; opacity: 0; transform: translateY(10px);
       animation: ld-rise 1.1s cubic-bezier(.22,1,.36,1) .1s forwards; filter: drop-shadow(0 24px 30px rgba(0,0,0,.4)); }
     .ld__stick { transform-box: view-box; transform-origin: 24px 47px; animation: ld-open 1.1s cubic-bezier(.22,1,.36,1) .6s both; }
@@ -68,7 +72,7 @@
 </head>
 <body>
   <div class="ld" id="ld" role="status" aria-label="Loading">
-    <picture class="ld__bg" aria-hidden="true"><source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/open/palms-m.webp"><img src="/img/open/palms-d.webp" alt=""></picture>
+    <i class="ld__bg" aria-hidden="true"></i>
     <svg class="ld__board" viewBox="0 0 220 190" aria-hidden="true">
       <g class="ld__body">
         <rect x="20" y="64" width="180" height="118" rx="5" fill="#1E2218"/>

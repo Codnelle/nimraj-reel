@@ -369,17 +369,17 @@ p { text-wrap: pretty; }
 
 /* ---------- a cut: the sea, letterboxed, with a subtitle -------------------- */
 .cut { position: relative; height: 78vh; height: 78svh; min-height: 460px; overflow: hidden; background: var(--palm); color: var(--shell); }
-.cut__ph { position: absolute; inset: 7% 0; overflow: hidden; }
+.cut__ph { position: absolute; inset: 0 0 7%; overflow: hidden; }
 .cut__ph img { will-change: transform; }
-.cut__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(30, 34, 24, 0.78), rgba(30, 34, 24, 0.3) 40%, rgba(30, 34, 24, 0) 62%); }
-.cut__burn { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: 0; height: 7%; display: flex; align-items: center; justify-content: space-between; font: 400 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(246, 241, 234, 0.7); }
+.cut__ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(30, 34, 24, 0.45), rgba(30, 34, 24, 0) 30%); }
+.cut__burn { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: 0; height: 7%; display: flex; align-items: center; justify-content: space-between; font: 400 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(246, 241, 234, 0.7); top: auto; bottom: 0; }
 @media (min-width: 900px) { .cut { height: 100vh; height: 100svh; } .cut__burn { font-size: 13px; } }
 
 /* ---------- 05 the cast: a contact sheet ---------------------------------------- */
 .scn--night .sh__no { color: var(--dune); }
 .cast__lede { max-width: 28em; margin-top: 28px; color: rgba(246, 241, 234, 0.82); }
 /* the sheet of photo paper the strips are printed on */
-.contact { margin: 64px calc(-1 * var(--pad)) 0; padding: 18px 0 18px var(--pad); background: var(--grain), var(--shell); }
+.contact { margin: 64px calc(-1 * var(--pad)) 0; padding: 0 0 0 var(--pad); }
 .contact__strip { list-style: none; margin: 0; padding: 0 var(--pad) 0 0; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .contact__strip::-webkit-scrollbar { display: none; }
 .contact__f { position: relative; flex: 0 0 74vw; padding: 24px 5px; background: var(--palm); scroll-snap-align: center; }
@@ -394,7 +394,7 @@ p { text-wrap: pretty; }
 .contact__loop path { fill: none; stroke: var(--blush); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .contact__hint { margin-top: 14px; font: 400 12px/1.5 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dune); }
 @media (min-width: 900px) {
-  .contact { margin: 96px 0 0; padding: 28px; box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.7); }
+  .contact { margin: 96px 0 0; padding: 0; }
   .contact__strip { padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 22px; overflow: visible; }
   .contact__f { padding: 26px 6px; }
   .contact__hint { display: none; }
@@ -412,9 +412,8 @@ p { text-wrap: pretty; }
 .pano__burn { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: calc(var(--bars) / 2); transform: translateY(50%); display: flex; justify-content: space-between; font: 400 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(246, 241, 234, 0.72); }
 
 .boards { display: grid; gap: 64px; margin-top: 80px; }
-.board { box-shadow: 0 30px 50px -40px rgba(30, 34, 24, 0.5); }
+.board { position: relative; box-shadow: 0 30px 50px -40px rgba(30, 34, 24, 0.5); }
 .board__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 18px; background: var(--palm); color: var(--shell); font: 700 13px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
-.board__head span { font-weight: 400; color: var(--dune); text-align: right; }
 .strips { list-style: none; margin: 0; padding: 0; background: var(--card); }
 .strip { border-top: 1px solid var(--line-2); }
 .strip details > summary { list-style: none; }
@@ -596,7 +595,7 @@ p { text-wrap: pretty; }
 }
 
 /* ---------- 09 end credits: a crawl up the night ------------------------------ */
-.credits { position: relative; height: 230vh; height: 230svh; background: var(--palm); color: var(--shell); }
+.credits { position: relative; overflow-x: clip; height: 230vh; height: 230svh; background: var(--palm); color: var(--shell); }
 .credits__view { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .credits__roll { position: absolute; left: 0; right: 0; top: 0; padding: 0 var(--pad) 10vh; display: grid; justify-items: center; text-align: center; will-change: transform; }
 .cr__role { font: 400 12px/1.4 var(--mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--dune); }
@@ -659,3 +658,86 @@ p { text-wrap: pretty; }
 .m .wc--frond { animation: frond 11s ease-in-out infinite alternate; }
 @keyframes breeze { from { translate: -4px 2px; } to { translate: 5px -5px; } }
 @keyframes frond { from { translate: 0 0; } to { translate: -14px 8px; } }
+
+/* ---------- set dressing: greenery on the scenes' edges, sprigs tucked into the cards ---------- */
+.flank { position: absolute; z-index: 0; top: var(--at); width: var(--w, clamp(230px, 38vw, 540px)); pointer-events: none; }
+.flank img { display: block; width: 100%; height: auto; rotate: var(--r); }
+/* only the frond's outer part shows, and its tips fade before they reach the words */
+.flank--r { right: 0; translate: 62% 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 24%); mask-image: linear-gradient(to right, transparent, #000 24%); }
+.flank--l { left: 0; translate: -62% 0; -webkit-mask-image: linear-gradient(to left, transparent, #000 24%); mask-image: linear-gradient(to left, transparent, #000 24%); }
+.flank--l img { scale: -1 1; }
+.flank--shadow { --w: clamp(320px, 70vw, 980px); -webkit-mask-image: none; mask-image: none; }  /* a mask would cut its blur into a hard box */
+.flank--shadow img { filter: grayscale(1) brightness(0.25) blur(7px); opacity: 0.11; }
+.flank--night img { filter: saturate(0.6) brightness(0.6); opacity: 0.55; }
+@media (max-width: 899px) { .flank--r { translate: 66% 0; } .flank--l { translate: -66% 0; } .flank--leaf img { opacity: 0.8; } }
+.tuck { position: absolute; z-index: 4; width: clamp(92px, 24vw, 176px); height: auto; pointer-events: none; }
+.tuck--tl { top: -54px; left: -30px; rotate: -16deg; }
+.tuck--tr { top: -60px; right: -24px; rotate: 12deg; }
+.tuck--tulips { width: clamp(76px, 18vw, 132px); }
+@media (min-width: 900px) { .tuck--tl { top: -80px; left: -70px; } .tuck--tr { top: -84px; right: -56px; } }
+
+/* ---------- the call sheets, printed as a wedding itinerary on cotton paper ----------
+   no black bars, no blocks of colour: one sheet of paper with a fine frame inset, the day
+   named in italic, the hours set in the reading face, hairline rules between them */
+.board { padding: 12px; background: var(--grain), var(--card); box-shadow: 0 1px 2px rgba(30, 34, 24, 0.06), 0 34px 60px -46px rgba(30, 34, 24, 0.42); }
+.board::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(122, 90, 61, 0.26); pointer-events: none; }
+.board__head { display: grid; justify-content: center; justify-items: center; gap: 10px; padding: 30px 16px 24px; background: none; color: var(--ink); font: inherit; letter-spacing: 0; text-transform: none; text-align: center; }
+.board__head::after { content: ''; width: 72px; height: 10px; margin-top: 4px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 10'><path d='M0 5h28M44 5h28' stroke='%23D9A1A6' stroke-width='1'/><path d='M36 1.2l3.8 3.8L36 8.8 32.2 5z' fill='%23D9A1A6'/></svg>") center / contain no-repeat; }
+.board__day { font: italic 400 34px/1 var(--serif); font-variation-settings: 'opsz' 36; color: var(--drift); text-transform: capitalize; }
+.board__date { font: 400 12px/1.4 var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-2); }
+.strips { margin: 0 4px 4px; background: none; }
+.strip { border-top: 1px solid rgba(122, 90, 61, 0.2); }
+.strip--day summary, .strip--dusk summary, .strip--night summary, .strip--tbc summary { background: none; color: var(--ink); }
+.strip summary { transition: background-color 0.4s var(--ease); }
+.strip summary:hover { filter: none; background: rgba(217, 182, 142, 0.16); }
+.strip--day .strip__kick, .strip--night .strip__kick { color: var(--ink-2); }
+.strip--day .strip__where, .strip--day .strip__set, .strip--night .strip__where, .strip--night .strip__set { color: var(--drift); }
+.strip__no, .strip--day .strip__no, .strip--night .strip__no { color: rgba(122, 90, 61, 0.7); font-weight: 400; }
+.strip__time { font: italic 300 18px/1.35 var(--read); letter-spacing: 0; color: var(--drift); }
+.strip__open { color: var(--drift); border-color: rgba(122, 90, 61, 0.45); }
+.strip--night .now { color: var(--tide); }
+.strip.is-now summary { box-shadow: inset 3px 0 0 var(--blush); }
+.strip--minor { background: none; font: 300 17px/1.5 var(--read); }
+.strip--minor time { font-style: italic; }
+.call { background: rgba(217, 182, 142, 0.12); border-top: 1px dashed rgba(122, 90, 61, 0.3); }
+/* the reply slip, the same paper: its header a line of type, not a black bar */
+.slip__bar { background: none; color: var(--drift); border-bottom: 1px solid rgba(122, 90, 61, 0.22); }
+.slip__bar span:not(.slip__sc) { color: var(--ink-2); }
+@media (min-width: 900px) {
+  .board { padding: 16px; }
+  .board::before { inset: 9px; }
+  .board__head { padding: 40px 28px 30px; }
+  .board__day { font-size: 46px; }
+  .strip__time { font-size: 19px; }
+}
+
+/* ---------- the title page, dressed as the invitation it is ----------
+   a fine double frame, a palm frond and jasmine gathered at the top left, and a frond with
+   tulips and a lily at the bottom right: the corners of a printed wedding card */
+.title__dress { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.m .title__dress { opacity: 0; }
+.title__frame { position: absolute; inset: 76px 14px 14px; border: 1px solid rgba(122, 90, 61, 0.34); }
+.title__frame::after { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(122, 90, 61, 0.18); }
+.bq { position: absolute; width: 0; height: 0; }
+.bq img { position: absolute; display: block; height: auto; }
+.bq--tl { left: 0; top: 64px; }
+.bq--br { right: 0; bottom: 0; }
+.bq--tl .bq__frond { width: 250px; left: -96px; top: -40px; rotate: 38deg; scale: -1 1; }
+.bq--tl .bq__jasmine { width: 118px; left: -6px; top: 4px; rotate: -10deg; }
+.bq--br .bq__frond { width: 260px; right: -104px; bottom: -36px; rotate: 210deg; scale: -1 1; }
+.bq--br .bq__tulips { width: 78px; right: 76px; bottom: 6px; rotate: -16deg; }
+.bq--br .bq__lily { width: 124px; right: -4px; bottom: 10px; rotate: 6deg; }
+.m .bq__jasmine, .m .bq__lily, .m .bq__tulips { animation: breeze 7s ease-in-out infinite alternate; }
+.m .bq__frond { animation: frond 12s ease-in-out infinite alternate; }
+.m .bq__lily { animation-duration: 8.2s; animation-delay: -3s; }
+@media (min-width: 900px) {
+  .title__frame { inset: 108px 40px 40px; }
+  .title__frame::after { inset: 7px; }
+  .bq--tl { top: 90px; }
+  .bq--tl .bq__frond { width: 540px; left: -190px; top: -90px; }
+  .bq--tl .bq__jasmine { width: 250px; left: 6px; top: 0; }
+  .bq--br .bq__frond { width: 580px; right: -210px; bottom: -80px; }
+  .bq--br .bq__tulips { width: 140px; right: 236px; bottom: -6px; }
+  .bq--br .bq__lily { width: 260px; right: 10px; bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .bq img { animation: none !important; } }
