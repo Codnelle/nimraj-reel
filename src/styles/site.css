@@ -930,3 +930,10 @@ p { text-wrap: pretty; }
 
 /* the softened palms only show once the walk has brought them close */
 .op__soft { opacity: 0; }
+
+/* the opening film: the couple's own film, played by the scroll; the layered walk stays
+   for the still page only */
+.op__film { display: none; }
+.op--film .op__film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.op--film > :not(.op__film):not(.op__paper) { display: none; }
+.op--film { background: #0D110E; }

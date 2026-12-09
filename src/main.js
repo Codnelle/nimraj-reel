@@ -128,12 +128,13 @@ function intro() {
     <div class="intro__stage">
       <div class="op" aria-hidden="true">
         <i class="op__sky"></i>
-        <picture class="op__l op__beach">${src('beach-v2')} alt="" decoding="async"></picture>
+        <picture class="op__l op__beach">${src('beach-v2')} alt="" loading="lazy" decoding="async"></picture>
         <i class="op__cast"></i>
         <div class="op__card"><div class="op__face"></div><i class="op__sun"></i></div>
-        <picture class="op__l op__palms">${src('palms-v2')} alt="" fetchpriority="high" decoding="async"></picture>
-        <picture class="op__l op__palms op__soft">${src('palms-v2-soft')} alt="" decoding="async"></picture>
+        <picture class="op__l op__palms">${src('palms-v2')} alt="" loading="lazy" decoding="async"></picture>
+        <picture class="op__l op__palms op__soft">${src('palms-v2-soft')} alt="" loading="lazy" decoding="async"></picture>
         <i class="op__shade"></i>
+        <canvas class="op__film"></canvas>
         <i class="op__paper"></i>
       </div>
       <p class="vh">A path between the palms opens onto a beach in Goa; an invitation lies on the sand, rises up to the camera and becomes this page.</p>
@@ -746,6 +747,88 @@ function opening(scrub = true) {
   render();
 }
 
+/* ---------- the opening film ---------------------------------------------- */
+// The walk from the palms to the invitation, as the couple's own film: 207 frames
+// (20 a second) the guest plays by scrolling. Phones get a portrait cut of the same film.
+const FILM = 207;
+const frameUrl = (v, i) => `${BASE}img/film/${v}/${String(i + 1).padStart(3, '0')}.webp`;
+function reel() {
+  const r = { v: null, imgs: [], want: 0, onFrame: null, ready: null };
+  r.load = (v) => {
+    if (r.v === v) return r.ready;
+    r.v = v; r.imgs = new Array(FILM);
+    // the first frame, then a coarse pass over the whole film, then the frames in between,
+    // so a fast scroll always has a frame near where it is
+    const order = [], seen = new Set();
+    for (const step of [48, 12, 3, 1]) for (let i = 0; i < FILM; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
+    let k = 0, live = 0, first;
+    r.ready = new Promise((res) => (first = res));
+    const next = () => {
+      while (live < 6 && k < order.length) {
+        const i = order[k++], im = new Image();
+        live++;
+        im.onload = () => { if (r.v !== v) return; r.imgs[i] = im; live--; if (i === 0) first(); r.onFrame?.(i); next(); };
+        im.onerror = () => { live--; if (i === 0) first(); next(); };
+        im.src = frameUrl(v, i);
+      }
+    };
+    next();
+    return r.ready;
+  };
+  // the loaded frame nearest the one asked for
+  r.near = (i) => {
+    for (let d = 0; d < FILM; d++) {
+      if (r.imgs[i - d]) return r.imgs[i - d];
+      if (r.imgs[i + d]) return r.imgs[i + d];
+    }
+    return null;
+  };
+  return r;
+}
+const REELS = STILL ? null : reel();
+REELS?.load(pickOpen());
+
+function film(R) {
+  const box = $('.intro__stage'), cv = $('.op__film'), ctx = cv.getContext('2d');
+  $('.op').classList.add('op--film');
+  const kids = [...document.querySelectorAll('.title__card > *')];
+  const st = { f: 0 };
+  let drawn = null;
+  const size = () => {
+    const k = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(box.clientWidth * k); cv.height = Math.round(box.clientHeight * k);
+    drawn = null; draw();
+  };
+  function draw() {
+    const im = R.near(Math.round(st.f * (FILM - 1)));
+    if (!im || im === drawn) return;
+    drawn = im;
+    // cover the frame, centred
+    const c = cover(im.naturalWidth, im.naturalHeight, cv.width, cv.height);
+    ctx.drawImage(im, c.dx, c.dy, c.dw, c.dh);
+  }
+  R.onFrame = (i) => { if (Math.abs(i - st.f * (FILM - 1)) < 4 || !drawn) { drawn = null; draw(); } };
+  size();
+  addEventListener('resize', () => { R.load(pickOpen()); size(); });
+
+  const UP = 0.84; // the film has handed over to the page
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: '.intro', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true,
+      onUpdate: (t) => BAR.classList.toggle('bar--film', t.progress < UP - 0.06),
+    },
+  });
+  tl.to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
+    .to(st, { f: 1, duration: UP - 0.02, onUpdate: draw }, 0)
+    // the invitation held up, on paper: the paper of the page dissolves in over it
+    .fromTo('.op__paper', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.inOut' }, UP - 0.12)
+    // the page's words rise into place
+    .fromTo(kids, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.015, ease: REEL }, UP)
+    .fromTo('.title__dress', { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, UP + 0.03);
+  tl.set({}, {}, 1);
+}
+
 // a link to a scene: glide there, then hand the keyboard to that scene and keep the address
 function goTo(hash, instant = false) {
   const el = hash === '#top' ? $('#top') : $(hash);
@@ -785,7 +868,7 @@ function motion() {
   });
   // its own children, so this fade-in never fights the scroll fading the cue out
   gsap.from('.film__cue > *', { opacity: 0, duration: 1.2, delay: 1.2 });
-  opening();
+  film(REELS);
 
   $$('[data-up]').forEach((el) => rise(el.dataset.up === 'self' ? [el] : [...el.children], el));
   headings(REEL);
@@ -886,4 +969,4 @@ document.fonts.ready.then(() => {
   window.REEL = Object.assign(window.REEL || {}, { ready: true });
 });
 // the loader leaves once the type is in and the film's first frame is ready
-finishLoader(Promise.all([document.fonts.ready, $('.op__palms img')?.decode?.().catch(() => {})]));
+finishLoader(Promise.all([document.fonts.ready, REELS ? REELS.ready : $('.op__palms img')?.decode?.().catch(() => {})]));
