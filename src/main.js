@@ -302,27 +302,92 @@ function callSheets() {
 const geo = (lat, lon) => [((lon - 73.62) / 0.33) * 280 + 20, ((15.8 - lat) / 0.5) * 320 + 20].map((v) => +v.toFixed(1));
 function map() {
   const coast = [[15.8, 73.665], [15.64, 73.712], [15.54, 73.755], [15.47, 73.79], [15.4, 73.8], [15.3, 73.86]].map(([a, b]) => geo(a, b));
-  const sea = `M0 0H${coast[0][0]}${coast.map(([x, y]) => `L${x} ${y}`).join('')}L${coast.at(-1)[0]} 360H0Z`;
+  const sea = `M-6 -6H${coast[0][0]}${coast.map(([x, y]) => `L${x} ${y}`).join('')}L${coast.at(-1)[0]} 366H-6Z`;
   const line = `M${coast.map(([x, y]) => `${x} ${y}`).join('L')}`;
   const V = geo(15.64, 73.716);
-  const air = [{ ...W.airports[0], p: geo(15.722, 73.865), dx: 10, dy: -26, a: 'end' }, { ...W.airports[1], p: geo(15.381, 73.831), dx: 12, dy: 18, a: 'start' }];
+  const air = [{ ...W.airports[0], p: geo(15.722, 73.865), dx: 0, dy: -30, a: 'middle' }, { ...W.airports[1], p: geo(15.381, 73.831), dx: 0, dy: 26, a: 'middle' }];
   // the nearest railway station, on the Konkan line
   const T = W.station, TP = geo(T.lat, T.lon);
+  // a route drawn by hand: a gentle bow between the resort and the place
+  const bow = ([x, y], k = 0.18) => { const mx = (x + V[0]) / 2, my = (y + V[1]) / 2, dx = x - V[0], dy = y - V[1]; return `M${V[0]} ${V[1]}Q${(mx - dy * k).toFixed(1)} ${(my + dx * k).toFixed(1)} ${x} ${y}`; };
+  const label = (x, y, a, name, sub) => `<text class="map__lbl" x="${x}" y="${y}" text-anchor="${a}"><tspan class="map__name">${esc(name)}</tspan><tspan class="map__sub" x="${x}" dy="12">${esc(sub)}</tspan></text>`;
+  // two rivers meet the sea south of the resort: the Chapora and the Mandovi
+  const rivers = ['M112 146C126 140 138 152 152 147S174 138 194 146', 'M151 212C166 204 182 214 198 206S226 196 244 204S270 212 290 202'];
+  // palms along the sand
+  const palms = [[86, 72, -8], [116, 160, 6], [146, 200, -4], [182, 252, 8]];
+  // ten kilometres, north to south (about 0.09 of a degree of latitude)
+  const km10 = (0.09 / 0.5) * 320;
   return `<figure class="map" data-up="self">
+    ${tuck('frond', 'tr')}
     <svg viewBox="0 0 320 360" role="img" aria-labelledby="map-t">
       <title id="map-t">Map of North Goa: Dallas Beach Resort on the coast at Ashvem; Mopa airport 33 km by road to the north-east; Thivim railway station ${W.station.km} km by road to the east; Dabolim airport 59 km to the south.</title>
-      <path class="map__sea" d="${sea}"/>
-      <path class="map__coast" d="${line}"/>
-      <text class="map__lbl map__lbl--sea" x="34" y="250">Arabian Sea</text>
-      ${air.map((a) => `<path class="map__route" d="M${a.p[0]} ${a.p[1]}L${V[0]} ${V[1]}"/>
-        <circle class="map__air" cx="${a.p[0]}" cy="${a.p[1]}" r="5"/>
-        <text class="map__lbl" x="${a.p[0] + a.dx}" y="${a.p[1] + a.dy}" text-anchor="${a.a}"><tspan font-weight="700">${esc(a.name)} ${a.code}</tspan><tspan x="${a.p[0] + a.dx}" dy="13">${a.km} km by road</tspan></text>`).join('')}
-      <path class="map__route" d="M${TP[0]} ${TP[1]}L${V[0]} ${V[1]}"/>
-      <rect class="map__rail" x="${TP[0] - 5}" y="${TP[1] - 5}" width="10" height="10"/>
-      <text class="map__lbl" x="${TP[0] + 4}" y="${TP[1] + 22}" text-anchor="end"><tspan font-weight="700">${esc(T.name)} ${T.code}</tspan><tspan x="${TP[0] + 4}" dy="13">${T.km} km by road</tspan></text>
-      <circle class="map__ring" cx="${V[0]}" cy="${V[1]}" r="11"/>
-      <circle class="map__here" cx="${V[0]}" cy="${V[1]}" r="5"/>
-      <text class="map__lbl map__lbl--here" x="${V[0] + 16}" y="${V[1] + 4}">The resort</text>
+      <defs>
+        <filter id="map-wc" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7"/>
+          <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="map-bloom" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/>
+          <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+          <feGaussianBlur stdDeviation="1.2"/>
+        </filter>
+        <linearGradient id="map-deep" x1="1" y1="0" x2="0" y2="0.3">
+          <stop offset="0" stop-color="#7FA3A3" stop-opacity="0.22"/>
+          <stop offset="0.55" stop-color="#7FA3A3" stop-opacity="0.42"/>
+          <stop offset="1" stop-color="#23697C" stop-opacity="0.34"/>
+        </linearGradient>
+        <!-- the wash is painted, so the sea's outer edges are soft and uneven, not ruled -->
+        <filter id="map-edge" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="11"/>
+          <feDisplacementMap in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+          <feGaussianBlur stdDeviation="3"/>
+        </filter>
+        <mask id="map-frame" maskUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="400"><rect x="6" y="8" width="308" height="344" fill="#fff" filter="url(#map-edge)"/></mask>
+        <symbol id="map-palm" viewBox="-10 -14 20 20" overflow="visible">
+          <path class="map__trunk" d="M0 6Q1.6 0 0 -6"/>
+          <path class="map__frond" d="M0 -6Q-5 -8.5 -9 -4M0 -6Q5 -8.5 9 -4M0 -6Q-3 -11.5 -7.5 -11M0 -6Q3 -11.5 7.5 -11M0 -6Q0 -11 -1 -13"/>
+        </symbol>
+        <symbol id="map-plane" viewBox="-7 -7 14 14" overflow="visible">
+          <path d="M0 -6.2C.7 -6.2 1.1 -5.4 1.1 -4.6V-1.6L6.2 1.3V2.6L1.1 1.1V4.1L2.6 5.2V6.2L0 5.4L-2.6 6.2V5.2L-1.1 4.1V1.1L-6.2 2.6V1.3L-1.1 -1.6V-4.6C-1.1 -5.4 -.7 -6.2 0 -6.2Z"/>
+        </symbol>
+        <symbol id="map-train" viewBox="-7 -7 14 14" overflow="visible">
+          <rect x="-4.2" y="-5.6" width="8.4" height="9" rx="2.2"/>
+          <path class="map__win" d="M-2.6 -3.6H2.6V-.6H-2.6Z"/>
+          <path class="map__rails" d="M-2.8 3.4L-4.4 6.2M2.8 3.4L4.4 6.2"/>
+        </symbol>
+      </defs>
+      <g mask="url(#map-frame)">
+        <path class="map__sand" d="${line}" filter="url(#map-wc)"/>
+        <g filter="url(#map-wc)">
+          <path class="map__sea" d="${sea}"/>
+          <path class="map__pool" d="${line}"/>
+        </g>
+        ${[7, 15, 25, 38].map((d, k) => `<path class="map__wave" d="${line}" transform="translate(${-d} ${k % 2 ? 2 : -2})" style="opacity:${(0.55 - k * 0.1).toFixed(2)}"/>`).join('')}
+        ${rivers.map((d) => `<path class="map__river" d="${d}" filter="url(#map-wc)"/>`).join('')}
+      </g>
+      <text class="map__sea-lbl" x="30" y="236">Arabian</text>
+      <text class="map__sea-lbl" x="44" y="254">Sea</text>
+      ${palms.map(([x, y, r]) => `<use href="#map-palm" x="${x - 6}" y="${y - 10}" width="12" height="12" transform="rotate(${r} ${x} ${y})"/>`).join('')}
+      ${air.map((a) => `<path class="map__route" d="${bow(a.p)}"/>`).join('')}
+      <path class="map__route" d="${bow(TP, -0.14)}"/>
+      ${air.map((a) => `<circle class="map__pin" cx="${a.p[0]}" cy="${a.p[1]}" r="10"/>
+        <use class="map__icon" href="#map-plane" x="${a.p[0] - 6}" y="${a.p[1] - 6}" width="12" height="12" transform="rotate(${a.code === 'GOX' ? 62 : 146} ${a.p[0]} ${a.p[1]})"/>
+        ${label(a.p[0] + a.dx, a.p[1] + a.dy, a.a, a.name, `${a.code} · ${a.km} km by road`)}`).join('')}
+      <circle class="map__pin map__pin--rail" cx="${TP[0]}" cy="${TP[1]}" r="10"/>
+      <use class="map__icon map__icon--rail" href="#map-train" x="${TP[0] - 6}" y="${TP[1] - 6}" width="12" height="12"/>
+      ${label(TP[0], TP[1] + 24, 'middle', `${T.name} station`, `${T.code} · ${T.km} km by road`)}
+      <circle class="map__bloom" cx="${V[0]}" cy="${V[1]}" r="15" filter="url(#map-bloom)"/>
+      <circle class="map__ring" cx="${V[0]}" cy="${V[1]}" r="9"/>
+      <circle class="map__here" cx="${V[0]}" cy="${V[1]}" r="4.2"/>
+      <text class="map__lbl map__lbl--here" x="${V[0] - 16}" y="${V[1] - 3}" text-anchor="end"><tspan class="map__name">The resort</tspan><tspan class="map__sub" x="${V[0] - 16}" dy="12">Ashvem beach</tspan></text>
+      <g class="map__north" transform="translate(22 40)">
+        <path d="M0 -14L4 4L0 1L-4 4Z"/>
+        <text y="18" text-anchor="middle">N</text>
+      </g>
+      <g class="map__scale" transform="translate(${(300 - km10).toFixed(1)} 344)">
+        <path d="M0 0H${km10.toFixed(1)}M0 -3V3M${(km10 / 2).toFixed(1)} -2V2M${km10.toFixed(1)} -3V3"/>
+        <text x="${(km10 / 2).toFixed(1)}" y="-7" text-anchor="middle">10 km</text>
+      </g>
     </svg>
     <figcaption>North Goa, roughly to scale.</figcaption>
   </figure>`;

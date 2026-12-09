@@ -842,3 +842,45 @@ p { text-wrap: pretty; }
 .op__card { z-index: 2; }
 .op__palms { z-index: 3; }
 .op__shade { z-index: 4; }
+
+/* the sea interlude now runs straight into the paper tear below it: the photo fills the
+   frame, with no dark letterbox band or dark fade at its foot for the tear to sit on */
+.cut { background: var(--sand2); }
+.cut__ph { inset: 0; }
+.cut__ph::after { display: none; }
+.cut__burn { display: none; }
+
+/* ---------- the map, painted: a watercolour sea on cotton paper ---------- */
+.loc .map { position: relative; }
+.map .tuck--tr { width: clamp(84px, 18vw, 140px); }
+.map__sea { fill: url(#map-deep); stroke: none; }
+.map__pool { fill: none; stroke: var(--lagoon); stroke-width: 2.2; stroke-opacity: 0.55; stroke-linejoin: round; }
+.map__sand { fill: none; stroke: var(--dune); stroke-width: 16; stroke-opacity: 0.5; stroke-linejoin: round; stroke-linecap: round; }
+.map__wave { fill: none; stroke: var(--card); stroke-width: 1.1; stroke-dasharray: 10 7 3 7; stroke-linecap: round; }
+.map__river { fill: none; stroke: var(--lagoon); stroke-width: 2.4; stroke-opacity: 0.55; stroke-linecap: round; }
+.map__trunk { fill: none; stroke: var(--drift); stroke-width: 1.3; stroke-linecap: round; }
+.map__frond { fill: none; stroke: #4E6B57; stroke-width: 1.5; stroke-linecap: round; opacity: 0.8; }
+.map__route { fill: none; stroke: var(--drift); stroke-width: 1.4; stroke-dasharray: 0.1 4.4; stroke-linecap: round; opacity: 0.85; }
+.map__pin { fill: var(--card); stroke: var(--palm); stroke-width: 0.9; stroke-opacity: 0.55; }
+.map__pin--rail { stroke: var(--tide); stroke-opacity: 0.8; }
+.map__icon { fill: var(--palm); }
+.map__icon--rail { fill: var(--tide); }
+.map__icon--rail .map__win { fill: var(--card); }
+.map__icon--rail .map__rails { fill: none; stroke: var(--tide); stroke-width: 1.2; stroke-linecap: round; }
+.map__bloom { fill: var(--blush); opacity: 0.55; }
+.map__ring { fill: none; stroke: var(--palm); stroke-width: 0.9; stroke-opacity: 0.7; }
+.map__here { fill: var(--palm); }
+.map__lbl, .map__lbl--here { font: 400 13px var(--serif); letter-spacing: 0.01em; text-transform: none; fill: var(--palm); paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.map__lbl--here { stroke: none; }
+.map__lbl--here .map__name { font-style: italic; }
+.map__sub { font: 400 7.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; fill: var(--drift); }
+.map__lbl--here .map__sub { fill: #3E5F5F; }
+.map__sea-lbl { font: italic 300 17px var(--read); fill: #3E5F5F; letter-spacing: 0.02em; }
+.map__north path { fill: var(--palm); opacity: 0.75; }
+.map__north text, .map__scale text { font: 400 7.5px var(--mono); letter-spacing: 0.16em; fill: var(--drift); }
+.map__scale path { fill: none; stroke: var(--drift); stroke-width: 1; }
+@media (max-width: 599px) {
+  .map__lbl, .map__lbl--here { font-size: 15px; }
+  .map__sub { font-size: 9px; letter-spacing: 0.08em; }
+  .map__north text, .map__scale text { font-size: 9px; }
+}
