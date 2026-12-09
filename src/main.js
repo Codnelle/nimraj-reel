@@ -169,9 +169,9 @@ const paint = (n, cls = '') => `<img class="wc wc--${n} ${cls}" src="${BASE}img/
 /* ---------- the countdown, under the title page ------------------------------ */
 function countdown() {
   const I = W.invitation;
-  return `<section class="scn scn--count" id="invite" aria-label="Time until the Haldi">
+  return `<section class="scn scn--count" id="invite" aria-label="Time until the wedding">
     <div class="wrap">
-      <div class="cd" role="timer" aria-label="Time until the Haldi, the first event">
+      <div class="cd" role="timer" aria-label="Time until the wedding">
         <p class="cd__l"><b>${esc(I.countdownLabel)}</b><span>${esc(I.countdownWhen)}</span></p>
         <div class="cd__n">${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}</div>
       </div>
@@ -519,9 +519,9 @@ $('#p').innerHTML = intro() + countdown() + callSheets()
   + seam('sanddune', { paint: 'tulips', side: 'l' }) + rsvp()
   + tear('down', 'dune') + credits();
 
-// the countdown to the Haldi (Goa time is in the date itself)
+// the countdown to the wedding (Goa time is in the date itself)
 (function countdown() {
-  const end = new Date(W.take1).getTime(), cells = {};
+  const end = new Date(W.vows).getTime(), cells = {};
   $$('[data-cd]').forEach((b) => { cells[b.dataset.cd] = b; });
   const tick = () => {
     const left = Math.max(0, end - Date.now());

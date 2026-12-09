@@ -17,6 +17,7 @@ const WEDDING = {
   },
   // Take 1 = the first call time. Countdown runs to this.
   take1: '2027-02-26T13:00:00+05:30', // the Haldi, 1 PM in Goa
+  vows: '2027-02-27T15:30:00+05:30', // the wedding, 3:30 PM in Goa: the countdown runs to this
 
   // Whole page plays as a 4-minute reel at 24fps.
   runtime: { fps: 24, seconds: 240 },
@@ -64,8 +65,8 @@ const WEDDING = {
       'We’ve been rehearsing this for years, mostly by accident. Now we’d love you with us for the real thing: two slow days by the sea in Goa, with the people who made us who we are.',
       'Come as you are, and stay for the credits.',
     ],
-    countdownLabel: 'Until the Haldi',
-    countdownWhen: 'Friday 26 February, 1:00 PM Goa time',
+    countdownLabel: 'Until the Wedding',
+    countdownWhen: 'Saturday 27 February, 3:30 PM Goa time',
     // screenplay stage direction before the couple speak
     action: 'Rajat and Nimisha turn to the camera.',
     slug: 'EXT. Ashvem beach, Goa — late sun',
