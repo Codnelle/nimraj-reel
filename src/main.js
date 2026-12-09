@@ -51,6 +51,12 @@ const heart = (cls = '') => `<div class="hr ${cls}" aria-hidden="true"><i></i><s
 // a scene heading, set like a screenplay's: the scene number hangs in both margins
 const sh = (no, id, title, cls = '') => `<h2 class="sh ${cls}" id="${id}"><span class="sh__no" aria-hidden="true">${no}</span><span class="sh__t h1">${em(title)}</span><span class="sh__no sh__no--r" aria-hidden="true">${no}</span></h2>`;
 // breathing shadows: the painted palm frond, cast as a soft shadow that drifts over the paper
+// a seam between two scenes: the light changes over a few steps of scroll instead of cutting,
+// with the shade of a palm drifting slowly behind and the next scene's sprig passing in front
+const seam = (tone, { paint: n = null, side = 'r', shadow = n ? (side === 'r' ? 'l' : 'r') : 'l' } = {}) => `<div class="seam seam--${tone}" aria-hidden="true">
+  ${shadow ? `<div class="seam__shade seam__shade--${shadow}" data-par="-0.18"><img class="palmshade palmshade--${shadow}" src="${BASE}img/take/frond.webp" alt="" loading="lazy" decoding="async"></div>` : ''}
+  ${n ? `<div class="seam__paint seam__paint--${side} seam__paint--${n}" data-par="0.45">${paint(n)}</div>` : ''}
+</div>`;
 const shade = (side = 'r') => `<img class="palmshade palmshade--${side}" src="${BASE}img/take/frond.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
 // a drawn icon, one stroke weight throughout
 const ICON = {
@@ -182,7 +188,6 @@ function interlude() {
   return `<section class="cut" aria-label="An interlude: the sea">
     <figure class="cut__ph" data-pan>${pic('sea', 'Sea-glass water running up over warm sand')}</figure>
     <p class="cut__burn" aria-hidden="true"><span>SC. 04A</span><span>EXT. The sea · late sun</span></p>
-    <p class="cut__sub" data-up="self">Two slow days by the sea, with the people who made us who we are.</p>
   </section>`;
 }
 
@@ -262,14 +267,12 @@ function board(d, i) {
 
 function callSheets() {
   return `<section class="scn" id="callsheets" aria-labelledby="cs-t">
-    ${shade('l')}
     <div class="wrap">
       ${sh('06', 'cs-t', 'Two days *in Goa*')}
-      <p class="body cs__lede" data-up="self">Each event is a strip on the board. Open one for its call sheet: the time, the place and what to wear. All times are Goa time.</p>
-      ${paint('jasmine')}
+      <p class="body cs__lede" data-up="self">Tap an event for its time, its place and what to wear. All times are Goa time.</p>
       <figure class="pano" data-pano>
         <div class="pano__ph">${pic('table', 'A long table laid on the sand at dusk: tuberose, candles and cane chairs, the sea behind', '(min-width: 1240px) 1180px, 100vw')}</div>
-        <figcaption class="pano__burn"><span>EXT. Beach lawn · dusk</span><span>Day 02</span></figcaption>
+        <figcaption class="pano__burn"><span>EXT. By the sea · dusk</span><span>Day 02</span></figcaption>
       </figure>
       <div class="boards">${W.days.map(board).join('')}</div>
     </div>
@@ -305,12 +308,8 @@ function map() {
 function goa() {
   const v = W.venue;
   return `<section class="scn scn--sand" id="goa" aria-labelledby="goa-t">
-    <figure class="loc__ph" data-pan>${pic('palms', 'Two palms leaning over a quiet beach in the late sun')}
-      <figcaption class="loc__burn" aria-hidden="true"><span>SC. 07</span><span>EXT. ${esc(v.area)} · late sun</span></figcaption>
-    </figure>
     <div class="wrap">
       ${sh('07', 'goa-t', `${v.name}, *Goa*`)}
-      ${paint('frond')}
       <div class="loc">
         ${map()}
         <div class="loc__txt" data-up>
@@ -332,12 +331,10 @@ function goa() {
 function faq() {
   const c = W.contact;
   return `<section class="scn" id="faq" aria-labelledby="faq-t">
-    ${shade('r')}
     <div class="wrap faq">
       <header class="faq__head" data-up>
         ${sh('—', 'faq-t', 'Good to *know*', 'sh--plain')}
         <p class="body faq__lede">${c ? `Anything else, ask ${esc(c.name)} on <a href="https://wa.me/${c.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">WhatsApp, ${esc(c.phone)}</a>.` : 'The questions guests ask most. We’ll add to these as plans are confirmed.'}</p>
-        ${paint('tulips')}
       </header>
       <div class="faq__list" data-up>
         ${W.faq.map((q) => `<details class="qa"><summary><span>${esc(q.q)}</span>${icon('plus')}</summary><p class="body">${md(q.a)}</p></details>`).join('')}
@@ -426,7 +423,13 @@ function credits() {
 
 $('#bar').innerHTML = bar();
 $('#bar').insertAdjacentHTML('afterend', menu());
-$('#p').innerHTML = intro() + invitation() + interlude() + cast() + callSheets() + goa() + faq() + rsvp() + credits();
+$('#p').innerHTML = intro() + invitation()
+  + seam('dusk', { shadow: 'r' }) + interlude() + cast()
+  + seam('dawn', { paint: 'jasmine', side: 'l' }) + callSheets()
+  + seam('sand', { paint: 'frond', side: 'r' }) + goa()
+  + seam('unsand', { paint: 'tulips', side: 'l' }) + faq()
+  + seam('dune', { shadow: 'r' }) + rsvp()
+  + seam('night', { shadow: 'l' }) + credits();
 
 // the countdown to the Haldi (Goa time is in the date itself)
 (function countdown() {
@@ -688,8 +691,11 @@ function motion() {
   headings(REEL);
   guide(`${BASE}img/take/hummingbird.webp`);
 
-  // a cut between scenes: each scene comes up from a breath of darkness, like a film cut
-  $$('.scn').forEach((el) => gsap.fromTo(el, { '--dip': 0.5 }, { '--dip': 0, duration: 1.1, ease: REEL, scrollTrigger: { trigger: el, start: 'top 70%' } }));
+  // the seams: the palm's shade drifts slower than the page (far away), the sprig faster (close by)
+  $$('[data-par]').forEach((el) => {
+    const k = +el.dataset.par, s = el.closest('.seam');
+    gsap.fromTo(el, { y: () => k * s.offsetHeight }, { y: () => -k * s.offsetHeight, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+  });
 
   // photographs settle: they arrive a touch close and soft, and ease back as you reach them
   $$('[data-ph]').forEach((el) => {

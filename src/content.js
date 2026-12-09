@@ -75,7 +75,7 @@ const WEDDING = {
   // Until then the frames show as empty film frames.
   story: {
     title: 'How it *started*',
-    intro: 'How Rajat and Nimisha met, told in a handful of photos. Their story is on its way to the cutting room.',
+    intro: 'How Rajat and Nimisha met is still in the cutting room. Until it arrives, a few stills from the set.',
     frames: [
       { year: null, caption: null, img: null },
       { year: null, caption: null, img: null },
@@ -236,8 +236,8 @@ const WEDDING = {
     area: 'Ashvem, North Goa',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dallas+Beach+Resort+Ashvem+Goa',
     stay: null, // TODO: hotel block details, booking code and the last date to book
-    line: 'Two days by the sea, under the Ashvem sky',
-    weather: 'Late February in Goa is dry and warm: about 32°C by day and 21°C after dark, with a sea breeze in the evening. Bring a light layer and sunscreen.',
+    line: 'On the beach at Ashvem, in North Goa',
+    weather: 'Dry and warm: about 32°C by day, 21°C after dark, with a sea breeze. Bring a light layer and sunscreen.',
   },
   // Road distances from OpenStreetMap routing (Dec 2026); drive times allow for
   // ordinary traffic.
@@ -290,12 +290,10 @@ const WEDDING = {
 
   // Good to know. Only what is already settled; add more as the couple confirm it.
   faq: [
-    { q: 'When should we arrive?', a: 'Check in on Friday 26 February. The first call is the Haldi at 1:00 PM by the pool, so aim to be in Goa by late morning.' },
+    { q: 'When should we arrive?', a: 'Check in on Friday 26 February. The first call is the Haldi at 1:00 PM by the pool, so aim to land by late morning. Mopa (GOX) is the closer airport; directions from both are under [Goa](#goa).' },
     { q: 'When do we leave?', a: 'Check-out is at 10:30 AM on Sunday 28 February.' },
-    { q: 'Which airport is closest?', a: 'Mopa (GOX) is about 45 minutes from the resort by car; Dabolim (GOI) is about 1½ hours. Directions from both are under [Location](#goa).' },
     { q: 'Which time zone are the times in?', a: 'Every time on this page is Goa time (IST, UTC+5:30).' },
     { q: 'What should I wear?', a: 'Each event has its own wardrobe note on the [call sheets](#callsheets). One rule for the Cocktail Engagement: no navy blue, please, as the couple are wearing it.' },
-    { q: 'What will the weather be like?', a: 'Late February in Goa is dry and warm: about 32°C by day and 21°C after dark, with a sea breeze in the evening. Bring a light layer and sunscreen.' },
     { q: 'Where do we stay?', a: 'Room details are on their way. We’ll add them here as soon as they are confirmed.' },
     { q: 'When should I reply?', a: 'By 10 January 2027, using the [reply card](#rsvp) on this page. It takes a minute, and you can tell us if you can’t make it.' },
   ],
