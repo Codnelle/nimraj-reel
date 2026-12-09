@@ -133,11 +133,8 @@ function intro() {
         <i class="op__paper"></i>
       </div>
       <p class="vh">A path between the palms opens onto a beach in Goa; an invitation lies on the sand, rises up to the camera and becomes this page.</p>
-      <div class="film__title">
-        <p class="film__pre">${esc(W.coldOpen.titleCard)}</p>
-        <h1 class="film__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</h1>
-        <p class="film__date">${esc(W.dates.long)}<span> · </span><span>Goa</span></p>
-      </div>
+      <!-- the slate has already said who, where and when: the frame is left to the palms -->
+      <h1 class="vh">${esc(W.couple.a)} &amp; ${esc(W.couple.b)}, ${esc(W.dates.long)}, Goa</h1>
       <p class="film__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
       <div class="title">
         <div class="title__dress" aria-hidden="true">
@@ -149,9 +146,6 @@ function intro() {
           ${monogram('mono--title')}
           <p class="title__inv"><span>You are</span> Invited</p>
           ${heart('hr--title')}
-          <p class="title__req">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families request the pleasure of your company at the wedding of</p>
-          <p class="title__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
-          <p class="title__when">Friday 26 &amp; Saturday 27 February 2027<span> · </span><span>Dallas Beach Resort, Goa</span></p>
         </div>
       </div>
     </div>
@@ -542,7 +536,7 @@ function opening(scrub = true) {
   const card = $('.op__card'), face = $('.op__face'), sun = $('.op__sun'), cast = $('.op__cast');
   // the card carries the page's own monogram, words and heart: once it has risen they are the page's
   const kids = [...document.querySelectorAll('.title__card > *')];
-  const lead = kids.slice(0, 3), rest = kids.slice(3);
+  const lead = kids; // the card says only that you are invited
   const st = { walk: 0, push: 0, lift: 0 };
   let G = {}, F;
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -655,15 +649,13 @@ function opening(scrub = true) {
       onUpdate: (t) => BAR.classList.toggle('bar--film', t.progress < UP - 0.06),
     },
   });
-  tl.to('.film__title', { opacity: 0, y: -24, filter: 'blur(6px)', duration: 0.07 }, 0.01)
-    .to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
+  tl.to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
     .to(st, { walk: 1, duration: 0.36 }, 0)
     .to('.op__shade', { opacity: 0, duration: 0.16 }, 0.05)
     .to(st, { push: 1, duration: 0.24 }, 0.3)
     .to(st, { lift: 1, duration: UP - 0.5 }, 0.5)
     .set('.op__paper', { opacity: 1 }, UP)
     .set(lead, { opacity: 1 }, UP)
-    .fromTo(rest, { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, stagger: 0.015, ease: REEL }, UP + 0.01)
     // once the card is the page, it is dressed: its frame, and the flowers gathered at its corners
     .fromTo('.title__dress', { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, UP + 0.03);
   tl.set({}, {}, 1);
@@ -706,7 +698,6 @@ function motion() {
     opacity: 0, y: 24, filter: 'blur(6px)', duration: 1.2, ease: REEL, stagger: 0.08, delay, clearProps: 'filter',
     ...(trigger ? { scrollTrigger: { trigger, start: 'top 86%' } } : {}),
   });
-  rise($$('.film__title > *'), null, 0.3);
   // its own children, so this fade-in never fights the scroll fading the cue out
   gsap.from('.film__cue > *', { opacity: 0, duration: 1.2, delay: 1.2 });
   opening();
