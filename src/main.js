@@ -26,6 +26,7 @@ import Lenis from 'lenis';
 import { cover } from './film.js';
 import { initRsvp } from './rsvp.js';
 import { finishLoader } from './loader.js';
+import { guide, grain, headings, tags, reel, sheets } from './life.js';
 // where the site lives (/ in dev, /nimraj/ on GitHub Pages); public files are under it
 const BASE = import.meta.env.BASE_URL;
 
@@ -123,7 +124,7 @@ function invitation() {
           ${I.note.map((p) => `<p class="body inv__note">${esc(p)}</p>`).join('')}
           <p class="inv__sig">${esc(W.couple.a)} <i>&amp;</i> ${esc(W.couple.b)}</p>
           <div class="cd" role="timer" aria-label="Time until the first event">
-            ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}
+            ${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}
             <p class="cd__l">${esc(I.countdownLabel)}</p>
           </div>
         </div>
@@ -347,12 +348,13 @@ $('#p').innerHTML = intro() + invitation() + interlude() + cast() + callSheets()
   $$('[data-cd]').forEach((b) => { cells[b.dataset.cd] = b; });
   const tick = () => {
     const left = Math.max(0, end - Date.now());
-    const m = Math.floor(left / 60000);
+    const sec = Math.floor(left / 1000), m = Math.floor(sec / 60);
     cells.d.textContent = two(Math.floor(m / 1440));
     cells.h.textContent = two(Math.floor(m / 60) % 24);
     cells.m.textContent = two(m % 60);
+    cells.s.textContent = two(sec % 60);
     if (!left) { $('.cd__l').textContent = 'Rolling'; return; }
-    setTimeout(tick, 60000 - (Date.now() % 60000));
+    setTimeout(tick, 1000 - (Date.now() % 1000));
   };
   tick();
 })();
@@ -509,7 +511,10 @@ function motion() {
   gsap.from('.film__cue', { opacity: 0, duration: 1.2, delay: 1.2 });
   opening();
 
-  $$('[data-up]').forEach((el) => rise(el.dataset.up === 'self' ? [el] : [...el.children], el));
+  // headings rise word by word (life.js), so their blocks leave them out here
+  $$('[data-up]').forEach((el) => rise(el.dataset.up === 'self' ? [el] : [...el.children].filter((c) => !c.matches('.h1')), el));
+  headings(REEL); tags(); reel(); sheets(REEL); grain();
+  guide(`${BASE}img/take/hummingbird.webp`);
 
   // photographs settle: they arrive a touch close and soft, and ease back as you reach them
   $$('[data-ph]').forEach((el) => {
@@ -531,8 +536,7 @@ function motion() {
     if (el.closest('.reply__done') || el.classList.contains('wc--hummingbird')) return;
     gsap.from(el, { opacity: 0, scale: 0.94, filter: 'blur(10px)', duration: 1.8, ease: REEL, clearProps: 'filter', scrollTrigger: { trigger: el, start: 'top 90%' } });
   });
-  // the hummingbird flies in and lands by the RSVP
-  gsap.fromTo('.wc--hummingbird', { xPercent: -80, yPercent: 50, rotate: -10, opacity: 0 }, { xPercent: 0, yPercent: 0, rotate: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '#rsvp', start: 'top 95%', end: 'top 20%', scrub: 1.6 } });
+  // the hummingbird: see guide() in life.js; it travels down the page and lands by the RSVP
 
   // the credits crawl up the night, slowly, while the screen holds still
   gsap.fromTo('.credits__roll', { y: () => innerHeight * 0.92 }, {
