@@ -255,27 +255,30 @@ function strip(it, d, n) {
   </li>`;
 }
 
-// a day that is one call sheet (day two): its painting, its place, its wardrobe and palette
-function daySheet(d) {
-  const e = EV[d.sheet.event], w = e.wardrobe;
+// an event's call sheet: its name, its painting, its place, its wardrobe and colours, then its times
+function daySheet(s, d) {
+  const e = EV[s.event], w = e.wardrobe;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  return `<div class="dsheet">
+  const no = w && w.forbid ? `<p class="dsheet__no"><b>No ${esc(w.forbid.name.toLowerCase())}, please.</b> ${esc(w.forbid.reason)}</p>` : '';
+  return `<article class="dsheet" id="${e.id}" aria-labelledby="${e.id}-t">
+    <h4 class="dsheet__name" id="${e.id}-t">${esc(e.name)}<span>${esc(e.kicker)}</span></h4>
     ${vibeArt(e, ' dsheet__art')}
     <dl class="rows">
-      ${row('Location', `${esc(d.sheet.venue)}, ${esc(W.venue.name)}`)}
+      ${row('Location', `${esc(s.venue)}, ${esc(W.venue.name)}`)}
       ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
     </dl>
-    ${w ? `<p class="dsheet__k">Colour theme</p>${dots(w)}` : ''}
-  </div>`;
+    ${w ? `<p class="dsheet__k">Colour theme</p>${dots(w)}${no}` : ''}
+    <p class="dsheet__k dsheet__k--time">Time</p>
+    <ol class="strips">${s.items.map((it) => strip(it, d, '')).join('')}</ol>
+  </article>`;
 }
 
 function board(d, i) {
-  const wrapDay = !d.sheet && !d.items.some((it) => it.event);
-  let n = 0;
+  const wrapDay = !d.sheets;
   return `<section class="board${wrapDay ? ' board--wrap' : ''}" data-iso="${d.iso}" aria-labelledby="day-${i + 1}" data-up="self">${i === 0 ? tuck('jasmine', 'tl') : i === 1 ? tuck('tulips', 'tr') : ''}
     <h3 class="board__head" id="day-${i + 1}"><span class="board__day">${wrapDay ? 'Farewell' : `Day ${['one', 'two', 'three'][i]}`}</span><span class="board__date">${esc(d.date)} 2027</span></h3>
-    ${d.sheet ? daySheet(d) : ''}
-    <ol class="strips">${d.items.map((it) => strip(it, d, it.event ? `6.${i + 1}${String.fromCharCode(65 + n++)}` : '')).join('')}</ol>
+    ${(d.sheets || []).map((s) => daySheet(s, d)).join('')}
+    ${d.items.length ? `<ol class="strips">${d.items.map((it) => strip(it, d, '')).join('')}</ol>` : ''}
   </section>`;
 }
 
@@ -783,7 +786,11 @@ NAV.forEach(([id]) => {
 
 initRsvp($('#rsvp-form'), {
   max: W.rsvp.maxGuests,
-  calendar: ics(W.days.flatMap((d) => d.items.filter((it) => it.event && it.time).map((it) => ({ ...it, ...EV[it.event], iso: d.iso, time: it.time, until: it.until })))),
+  // one calendar entry per event, from the start of its first time to the end of its last
+  calendar: ics(W.days.flatMap((d) => (d.sheets || []).map((s) => {
+    const t = s.items.filter((it) => it.time), last = t[t.length - 1];
+    return t.length && { ...EV[s.event], venue: s.venue, iso: d.iso, time: t[0].time, until: last.until || (t.length > 1 ? last.time : undefined) };
+  }).filter(Boolean))),
   days: W.rsvp.days,
   onSealed: () => { creditState(); ScrollTrigger.refresh(); },
 });

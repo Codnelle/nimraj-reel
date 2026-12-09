@@ -92,7 +92,7 @@ const WEDDING = {
       id: 'haldi',
       stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/haldi-tall-*, haldi-wide-*)
       art: 'A painted Haldi setting by the sea: carved pale-blue arches hung with marigold strings, blue-and-white urns of marigolds and brass bowls of turmeric on a carpet of petals',
-      name: 'Haldi',
+      name: 'Tropical Haldi',
       kicker: 'A tropical poolside garden Haldi',
       day: 1,
       date: 'Fri 26 Feb 2027',
@@ -115,7 +115,7 @@ const WEDDING = {
       id: 'sangeet',
       stage: { tall: true, wide: true }, // painted scenes with an open gap for the words (public/img/fest/sangeet-tall-*, sangeet-wide-*)
       art: 'A painted Sangeet night by the sea under a carved sandstone arch strung with tiny lights: the couple dancing in navy and silver at the centre, friends around them in emerald, ruby, plum and gold, a dhol and brass lamps',
-      name: 'Cocktail Engagement',
+      name: 'Red Carpet Cocktail',
       alias: 'Filmy Razzle Dazzle',
       kicker: 'Cocktails, music and a night at the movies',
       day: 1,
@@ -133,7 +133,6 @@ const WEDDING = {
           { name: 'Silver', hex: '#CECED0' },
           { name: 'Gold', hex: '#D2A85A' },
           { name: 'Red', hex: '#7B0100' },
-          { name: 'Navy', hex: '#000644' },
         ],
       },
     },
@@ -198,10 +197,12 @@ const WEDDING = {
       short: 'Fri 26',
       date: 'Friday 26 February',
       iso: '2027-02-26',
-      items: [
-        { time: '1:00 PM', until: '4:00 PM', name: 'Haldi', event: 'haldi', key: true },
-        { time: '7:30 PM', until: '1:00 AM', name: 'Cocktail Engagement', event: 'sangeet', key: true },
+      // each event is a call sheet of its own: its place, its wardrobe and colours, then its times
+      sheets: [
+        { event: 'haldi', venue: 'Poolside', items: [{ time: '1:00 PM', until: '4:00 PM', name: 'Haldi' }] },
+        { event: 'sangeet', venue: 'Banquet Hall', items: [{ time: '7:00 PM', name: 'Engagement and Sangeet' }] },
       ],
+      items: [],
     },
     {
       n: 'Day two',
@@ -210,13 +211,15 @@ const WEDDING = {
       iso: '2027-02-27',
       // the whole day is one call sheet: one place, one wardrobe, one palette (the wedding's),
       // then the order of the day. TODO: the Varmala's time.
-      sheet: { event: 'wedding', venue: 'Beach side lawn' },
-      items: [
-        { time: '1:00 PM', name: 'Baarat' },
-        { time: null, name: 'Varmala' },
-        { time: '3:30 PM', until: '7:00 PM', name: 'Wedding' },
-        { time: '7:30 PM', until: '10:30 PM', name: 'Meet & greet' },
+      sheets: [
+        { event: 'wedding', venue: 'Beach side lawn', items: [
+          { time: '1:00 PM', name: 'Baarat' },
+          { time: null, name: 'Varmala' },
+          { time: '3:30 PM', until: '7:00 PM', name: 'Wedding' },
+          { time: '7:30 PM', until: '10:30 PM', name: 'Meet & greet' },
+        ] },
       ],
+      items: [],
     },
     {
       n: 'Day three',
@@ -275,7 +278,7 @@ const WEDDING = {
     deadline: '10 January 2027',
     maxGuests: 10,
     days: [
-      { key: 'day1', label: 'Day 01', date: 'Fri 26', day: 'Friday 26 Feb', what: 'Haldi & cocktail engagement' },
+      { key: 'day1', label: 'Day 01', date: 'Fri 26', day: 'Friday 26 Feb', what: 'Tropical Haldi & Red Carpet Cocktail' },
       { key: 'day2', label: 'Day 02', date: 'Sat 27', day: 'Saturday 27 Feb', what: 'Baarat, wedding & evening' },
     ],
     food: [
@@ -296,7 +299,7 @@ const WEDDING = {
     { q: 'When should we arrive?', a: 'Check in on Friday 26 February. The first call is the Haldi at 1:00 PM by the pool, so aim to land by late morning. Mopa (GOX) is the closer airport; directions from both are under [Goa](#goa).' },
     { q: 'When do we leave?', a: 'Check-out is at 10:30 AM on Sunday 28 February.' },
     { q: 'Which time zone are the times in?', a: 'Every time on this page is Goa time (IST, UTC+5:30).' },
-    { q: 'What should I wear?', a: 'Each event has its own wardrobe note on the [call sheets](#callsheets). One rule for the Cocktail Engagement: no navy blue, please, as the couple are wearing it.' },
+    { q: 'What should I wear?', a: 'Each event has its own wardrobe note on the [call sheets](#callsheets). One rule for the Red Carpet Cocktail: no navy blue, please, as the couple are wearing it.' },
     { q: 'Where do we stay?', a: 'Room details are on their way. We’ll add them here as soon as they are confirmed.' },
     { q: 'When should I reply?', a: 'By 10 January 2027, using the [reply card](#rsvp) on this page. It takes a minute, and you can tell us if you can’t make it.' },
   ],

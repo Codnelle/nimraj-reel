@@ -824,3 +824,14 @@ p { text-wrap: pretty; }
 .dsheet .dots { margin-top: 12px; }
 @media (min-width: 900px) { .dots li { width: 36px; height: 36px; margin-left: -10px; } .dots { padding-left: 10px; } }
 .strip__art.dsheet__art { max-width: 540px; }
+
+/* every event is a sheet of its own: its name over its painting, then its place, wardrobe, colours and times */
+.dsheet + .dsheet { border-top: 1px solid var(--line-2); }
+.dsheet__name { margin: 4px 0 18px; text-align: center; font: 400 34px/1.05 var(--serif); color: var(--palm); }
+.dsheet__name span { display: block; margin-top: 8px; font: italic 300 16px/1.4 var(--read); color: var(--ink-2); }
+.dsheet__no { margin: 12px 0 0; font: italic 300 15px/1.5 var(--read); color: var(--ink-2); }
+.dsheet__no b { font-style: normal; font-weight: 400; color: var(--palm); }
+.dsheet__k--time { margin-top: 26px; }
+.dsheet .strips { margin: 8px 0 0; }
+.dsheet .strip--minor:first-child { border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .dsheet__name { font-size: 46px; } }
