@@ -151,7 +151,7 @@ function intro() {
           ${heart('hr--title')}
           <p class="title__req">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families request the pleasure of your company at the wedding of</p>
           <p class="title__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
-          <p class="title__when">Friday 26 &amp; Saturday 27 February 2027<span> · </span><span>Dallas Beach Resort, Goa</span></p>
+          <p class="title__when">26th February &amp; 27th February<span> · </span><span>Dallas Beach Resort, Goa</span></p>
         </div>
       </div>
     </div>
@@ -224,7 +224,11 @@ const ie = (v) => (v ? (/hall|room/i.test(v) ? 'Int.' : 'Ext.') : null);
 const VIBE = { haldi: 'canva-haldi.webp', sangeet: 'canva-sangeet.webp', wedding: 'canva-wedding.webp' };
 const vibeArt = (e, cls = '') => VIBE[e.id] ? `<span class="strip__art${cls}" aria-hidden="true"><img src="${BASE}img/fest/${VIBE[e.id]}" alt="" loading="lazy" decoding="async"></span>` : '';
 // the colour theme as the Canva pages show it: a row of overlapping circles
-const dots = (w) => w ? `<ul class="dots" aria-label="Colour theme: ${esc(w.chips.map((c) => c.name).join(', '))}">${w.chips.map((c) => `<li style="--c:${c.hex}" title="${esc(c.name)}"></li>`).join('')}</ul>` : '';
+// the colour palette, as the couple sent it: a round swatch for each colour, its name under it
+// (a swatch picture, public/img/swatch/<img>.webp, stands in for the flat colour when there is one)
+const dots = (w) => w ? `<ul class="pal" aria-label="Colour palette">${w.chips.map((c) => `<li><i style="--c:${c.hex}${c.img ? `;--img:url(${BASE}img/swatch/${c.img}.webp)` : ''}"></i><span>${esc(c.name)}</span></li>`).join('')}</ul>` : '';
+// the prints the colours come in: a round swatch for each where there is one, and its name
+const prints = (w) => w && w.prints ? `<p class="dsheet__k">Prints</p><ul class="prints">${w.prints.map((p) => `<li>${p.img ? `<img src="${BASE}img/prints/${p.img}.webp" alt="" loading="lazy" decoding="async">` : ''}<span>${esc(p.name)}</span></li>`).join('')}</ul>` : '';
 function strip(it, d, n) {
   const e = it.event && EV[it.event];
   if (!e) {
@@ -267,7 +271,7 @@ function daySheet(s, d) {
       ${row('Location', `${esc(s.venue)}, ${esc(W.venue.name)}`)}
       ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
     </dl>
-    ${w ? `<p class="dsheet__k">Colour theme</p>${dots(w)}${no}` : ''}
+    ${w ? `<p class="dsheet__k">Colour palette</p>${dots(w)}${prints(w)}${no}` : ''}
     <p class="dsheet__k dsheet__k--time">Time</p>
     <ol class="strips">${s.items.map((it) => strip(it, d, '')).join('')}</ol>
   </article>`;
@@ -433,7 +437,7 @@ function rsvp() {
     <div class="wrap rs">
       <header class="rs__head" data-up>
         ${sh('06', 'rsvp-t', R.title)}
-        <p class="body rs__by">Kindly reply by <b>${esc(R.deadline)}</b>, whether or not you can come. It takes a minute, and it helps us set the right number of chairs on the sand.</p>
+        <p class="body rs__by">Kindly reply by <b>${esc(R.deadline)}</b>, whether or not you can come. It takes a minute, and it helps us plan every detail of the celebration around you.</p>
       </header>
       ${paint('hummingbird')}
       <form class="slip" id="rsvp-form" novalidate data-up="self">
@@ -446,6 +450,11 @@ function rsvp() {
               <ol class="names"><li><input id="f-name" name="guest" autocomplete="name" maxlength="120" placeholder="Your name" aria-label="Guest 1, your name" aria-describedby="err-name" required></li></ol>
               <button class="add" type="button" data-add-guest>${icon('plus')}<span>Add a guest</span></button>${err('name')}
             </fieldset>
+            <fieldset class="ln ln--set"><legend class="ln__k">ID proof, one for each guest</legend>
+              <ul class="ids" aria-live="polite"></ul>
+              <label class="add add--file">${icon('plus')}<span>Attach an ID</span><input class="vh" type="file" name="ids" accept="image/*,application/pdf" multiple aria-describedby="err-ids ids-help"></label>
+              <p class="ln__help" id="ids-help">A photo or PDF of an Aadhaar card, passport or driving licence. Only the two families see these; the resort needs them at check-in.</p>${err('ids')}
+            </fieldset>
             <fieldset class="ln ln--set"><legend class="ln__k">Will you join us?</legend>
               <div class="pick">
                 <label><input type="radio" name="coming" value="yes"><span>Joyfully, yes</span></label>
@@ -455,11 +464,6 @@ function rsvp() {
             <div class="reply__yes" hidden>
               <fieldset class="ln ln--set"><legend class="ln__k">Which days</legend>
                 <div class="ticks">${R.days.map((d) => `<label class="tick"><input type="checkbox" name="${d.key}"><span><i></i><b>${esc(d.label)} · ${esc(d.date)}</b><em>${esc(d.what)}</em></span></label>`).join('')}</div>${err('days')}
-              </fieldset>
-              <fieldset class="ln ln--set"><legend class="ln__k">ID proof, one for each guest</legend>
-                <ul class="ids" aria-live="polite"></ul>
-                <label class="add add--file">${icon('plus')}<span>Attach an ID</span><input class="vh" type="file" name="ids" accept="image/*,application/pdf" multiple aria-describedby="err-ids ids-help"></label>
-                <p class="ln__help" id="ids-help">A photo or PDF of an Aadhaar card, passport or driving licence. Only the two families see these; the resort needs them at check-in.</p>${err('ids')}
               </fieldset>
               <fieldset class="ln ln--set"><legend class="ln__k">Food</legend>
                 <div class="pick pick--three">${R.food.map((o) => `<label><input type="radio" name="food" value="${esc(o.value)}"><span>${esc(o.label)}</span></label>`).join('')}</div>
@@ -485,21 +489,17 @@ function rsvp() {
 
 /* ---------- scene 09: end credits ------------------------------------------ */
 // set like a film's crawl: the role on the left of a centre line, the name on the right
-const CREDITS = () => [
-  ['Produced by', 'The Dhir &amp; Jadhav families'],
-  ['On location', `${esc(W.venue.name)}<br>${esc(W.venue.area)}`],
-  ['Principal photography', '26 &amp; 27 February 2027'],
-  ['Wardrobe', 'Yours. See the <a href="#callsheets">call sheets</a>'],
-  ['Weather', 'Goa, in February'],
-];
 function credits() {
   return `<footer class="credits" id="credits" aria-label="End credits">
     ${flank('night', 'l', '8%', { r: 10, d: 160 })}${flank('night', 'r', '48%', { r: -10, d: 200 })}
     <div class="credits__view">
       <div class="credits__roll">
-        <div class="cr__lead"><p class="cr__role">Starring</p><p class="cr__star">${esc(W.couple.a)} <i>&amp;</i> ${esc(W.couple.b)}</p></div>
-        <dl class="cr__list">${CREDITS().map(([r, n]) => `<div><dt>${r}</dt><dd>${n}</dd></div>`).join('')}</dl>
-        <div class="cr__and"><p class="cr__role">And</p><p class="cr__you">You, for being in it</p></div>
+        <div class="cr__lead"><p class="cr__role">Cast</p><p class="cr__star">${esc(W.couple.a)} <i>&amp;</i> ${esc(W.couple.b)}</p></div>
+        <dl class="cr__list">
+          <div><dt>Produced by</dt><dd>Dhir’s &amp; Jadhav’s</dd></div>
+          <div><dt>Location partner</dt><dd>${esc(W.venue.name)}, Goa</dd></div>
+        </dl>
+        <div class="cr__and"><p class="cr__role">Special thanks</p><p class="cr__you">You, for being a part of it</p></div>
         <div class="cr__end">
           <p class="cr__state" data-state></p>
           <p class="cr__links"><a href="#rsvp" data-state-link>Reply by ${esc(W.rsvp.deadline)}</a><a href="#top">Back to the start</a></p>

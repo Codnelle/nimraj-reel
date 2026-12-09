@@ -884,3 +884,46 @@ p { text-wrap: pretty; }
   .map__sub { font-size: 9px; letter-spacing: 0.08em; }
   .map__north text, .map__scale text { font-size: 9px; }
 }
+
+/* the colour names under the dots, and the prints */
+.dots__names { margin: 10px 0 0; font: 400 11px/1.6 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--drift); }
+.prints { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.prints li { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: 999px; font: italic 300 15px/1.2 var(--read); color: var(--ink-2); }
+.prints li:not(:has(img)) { padding-left: 14px; }
+.prints img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+@media (min-width: 900px) { .prints li { font-size: 16px; } .prints img { width: 56px; height: 56px; } }
+
+/* phones: the reply follows the map closely; no long empty run of sand between them */
+@media (max-width: 899px) {
+  #goa { padding-bottom: 48px; }
+  .seam--sanddune { height: 64px; min-height: 64px; }
+  #rsvp { padding-top: 32px; }
+  .rs { gap: 20px; }
+  .rs .wc--hummingbird { width: min(46%, 200px); margin: -8px 0 -16px auto; }
+}
+
+/* the dates and venue on the title card: a touch larger, and clear of the bouquet in the
+   bottom corner (on a phone the card makes room under them for the flowers) */
+.title__when { font-size: 14px; letter-spacing: 0.12em; }
+@media (min-width: 900px) { .title__when { font-size: 17px; } }
+@media (max-width: 600px) {
+  .title__when { margin-bottom: 76px; }
+  .bq--br .bq__lily { width: 104px; }
+  .bq--br .bq__tulips { width: 64px; right: 64px; }
+}
+
+/* the colour palette: four to a row, each a round swatch with its name under it */
+.pal { list-style: none; margin: 16px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 10px; }
+.pal li { display: grid; justify-items: center; gap: 9px; text-align: center; }
+.pal i { width: min(100%, 64px); aspect-ratio: 1; border-radius: 50%; background: var(--img, none) center / cover, var(--c); box-shadow: inset 0 0 0 1px rgba(30, 34, 24, 0.12), 0 6px 14px -8px rgba(30, 34, 24, 0.35); }
+.pal span { font: 400 10px/1.35 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+@media (min-width: 900px) { .pal { gap: 24px 18px; } .pal i { width: 84px; } .pal span { font-size: 11px; } }
+/* the dates and the venue each take their own line, at every size */
+.title__when span:first-of-type { display: none; }
+.title__when span:last-child { display: block; }
+@media (min-width: 900px) {
+  .bq--br .bq__frond { width: 500px; right: -190px; bottom: -84px; }
+  .bq--br .bq__lily { width: 220px; }
+  .bq--br .bq__tulips { width: 120px; right: 204px; }
+  .pal { max-width: 560px; }
+}

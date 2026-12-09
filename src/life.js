@@ -16,13 +16,17 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
    exactly on top of it. */
 const BIRD = { w: 840, h: 500, beak: { x: 0.935, y: 0.155 } };
 // where on each painting the bird drinks (fractions of the painting's box)
-const PERCH = { lily: [0.3, 0.32], tulips: [0.34, 0.2], jasmine: [0.32, 0.36] };
+const PERCH = { lily: [0.3, 0.32], tulips: [0.34, 0.2], jasmine: [0.32, 0.36], art: [0.86, 0.12] };
 
 export function guide(src) {
   const home = $('.wc--hummingbird');
   const intro = $('.intro'), credits = $('.credits');
   if (!home || !intro) return;
-  const flowers = $$('.wc--lily, .wc--tulips, .wc--jasmine').map((el) => ({ el, at: PERCH[el.className.match(/wc--(\w+)/)[1]] }));
+  // the painted flowers, and each event's painting on the call sheets (it visits the top corner)
+  const flowers = [
+    ...$$('.wc--lily, .wc--tulips, .wc--jasmine').map((el) => ({ el, at: PERCH[el.className.match(/wc--(\w+)/)[1]] })),
+    ...$$('.dsheet__art').map((el) => ({ el, at: PERCH.art })),
+  ];
 
   const bird = document.createElement('img');
   Object.assign(bird, { src, alt: '', className: 'guide', decoding: 'async' });
@@ -40,7 +44,6 @@ export function guide(src) {
     // on screen only between the opening and the credits
     const on = intro.getBoundingClientRect().bottom < H * 0.45 && (!credits || credits.getBoundingClientRect().top > H * 0.55);
 
-    let away = false;
     // while it is out of the film it does nothing at all
     if (!on && alpha < 0.01) { bird.style.opacity = '0'; return; }
     const hr = home.getBoundingClientRect();
@@ -63,9 +66,10 @@ export function guide(src) {
         tx = px - BIRD.beak.x * tw; ty = py - BIRD.beak.y * tw * (BIRD.h / BIRD.w);
       } else {
         // no flowers in this frame: on a desktop it waits in the corner under the bar,
-        // well clear of the reading; on a phone that corner is the text, so it leaves
-        tx = W - tw - 28; ty = 82;
-        if (W < 900) away = true;
+        // well clear of the reading; on a phone it hovers small by the bottom corner,
+        // keeping the guest company down the page
+        if (W < 900) { tw = 46; tx = W - tw - 10; ty = H - tw * (BIRD.h / BIRD.w) - 96; }
+        else { tx = W - tw - 28; ty = 82; }
       }
     }
     // it flies in a gentle arc: higher while it still has ground to cover
@@ -78,7 +82,7 @@ export function guide(src) {
     x = nx; y = ny; w = lerp(w, tw, 1 - Math.pow(0.04, dt));
     if (!landing && Math.abs(vx) > 60) face = vx < 0 ? -1 : 1;
     else if (landing || far < 20) face = 1;
-    alpha = lerp(alpha, on && !away ? 1 : 0, 1 - Math.pow(0.02, dt));
+    alpha = lerp(alpha, on ? 1 : 0, 1 - Math.pow(0.02, dt));
     if (!on && alpha < 0.01) { x = tx; y = ty; } // it re-enters from where it is wanted
 
     // hovering: a small bob and a tilt into the direction of flight; still once landed
