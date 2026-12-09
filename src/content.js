@@ -41,7 +41,7 @@ const WEDDING = {
 
 
   slate: [
-    ['Producers', "Dhiris & Jadhav's"],
+    ['Producers', 'The Dhiris & Jadhav families'],
     ['Cast', 'Rajat {heart} Nimisha'],
     ['Location', 'Goa'],
     ['Date', '26–27 Feb 2027'],
@@ -64,7 +64,11 @@ const WEDDING = {
       'We’ve been rehearsing this for years, mostly by accident. Now we’d love you with us for the real thing: two slow days by the sea in Goa, with the people who made us who we are.',
       'Come as you are, and stay for the credits.',
     ],
-    countdownLabel: 'Until Take 1',
+    countdownLabel: 'Until the Haldi',
+    countdownWhen: 'Friday 26 February, 1:00 PM Goa time',
+    // screenplay stage direction before the couple speak
+    action: 'Rajat and Nimisha turn to the camera.',
+    slug: 'EXT. Ashvem beach, Goa — late sun',
   },
 
   // The Cast. Waiting on the couple: 15–25 photos and a few lines on how they met.
@@ -276,20 +280,24 @@ const WEDDING = {
       { value: 'non-veg', label: 'Non-veg' },
       { value: 'Jain', label: 'Jain' },
     ],
-    submit: 'Confirm your call time',
+    submit: 'Send my reply',
     wrap: 'That’s a wrap.',
     wrapSub: 'See you on set.',
   },
+
+  // Who to ask. TODO: a name and a WhatsApp number from the couple; null hides the line.
+  contact: null, // e.g. { name: 'Aarav', phone: '+91 98xxxxxxx' }
 
   // Good to know. Only what is already settled; add more as the couple confirm it.
   faq: [
     { q: 'When should we arrive?', a: 'Check in on Friday 26 February. The first call is the Haldi at 1:00 PM by the pool, so aim to be in Goa by late morning.' },
     { q: 'When do we leave?', a: 'Check-out is at 10:30 AM on Sunday 28 February.' },
-    { q: 'Which airport is closest?', a: 'Mopa (GOX) is about 45 minutes from the resort by car; Dabolim (GOI) is about 1½ hours. Directions from both are under Location.' },
-    { q: 'What should I wear?', a: 'Each event has its own wardrobe note on the call sheets. One rule for the Cocktail Engagement: no navy blue, please, as the couple are wearing it.' },
+    { q: 'Which airport is closest?', a: 'Mopa (GOX) is about 45 minutes from the resort by car; Dabolim (GOI) is about 1½ hours. Directions from both are under [Location](#goa).' },
+    { q: 'Which time zone are the times in?', a: 'Every time on this page is Goa time (IST, UTC+5:30).' },
+    { q: 'What should I wear?', a: 'Each event has its own wardrobe note on the [call sheets](#callsheets). One rule for the Cocktail Engagement: no navy blue, please, as the couple are wearing it.' },
     { q: 'What will the weather be like?', a: 'Late February in Goa is dry and warm: about 32°C by day and 21°C after dark, with a sea breeze in the evening. Bring a light layer and sunscreen.' },
     { q: 'Where do we stay?', a: 'Room details are on their way. We’ll add them here as soon as they are confirmed.' },
-    { q: 'When should I reply?', a: 'By 10 January 2027, using the form on this page. It takes a minute.' },
+    { q: 'When should I reply?', a: 'By 10 January 2027, using the [reply card](#rsvp) on this page. It takes a minute, and you can tell us if you can’t make it.' },
   ],
 
   credits: [

@@ -10,6 +10,7 @@
  * After editing this script later: Deploy → Manage deployments → edit → Version: New version.
  *
  * Row 1 holds the headings: Received | Name | Guests | Fri 26 Feb | Sat 27 Feb | Food | Note
+ * A guest who can't come is written with 0 guests, No for both days and "Not coming" as the food.
  */
 const SHEET = 'Sheet1';
 const FOODS = ['vegetarian', 'non-veg', 'Jain'];
@@ -19,21 +20,24 @@ function doPost(e) {
     const r = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const name = String(r.name || '').trim();
     const guests = parseInt(r.guests, 10);
-    const day1 = r.day1 === true, day2 = r.day2 === true;
-    const food = String(r.food || '');
+    const coming = r.coming !== false;
+    const day1 = coming && r.day1 === true, day2 = coming && r.day2 === true;
+    const food = coming ? String(r.food || '') : 'Not coming';
     const note = String(r.note || '').trim();
 
     if (!name || name.length > 120) return reply({ ok: false, error: 'name' });
-    if (!(guests >= 1 && guests <= 10)) return reply({ ok: false, error: 'guests' });
-    if (!day1 && !day2) return reply({ ok: false, error: 'days' });
-    if (FOODS.indexOf(food) < 0) return reply({ ok: false, error: 'food' });
+    if (coming) {
+      if (!(guests >= 1 && guests <= 10)) return reply({ ok: false, error: 'guests' });
+      if (!day1 && !day2) return reply({ ok: false, error: 'days' });
+      if (FOODS.indexOf(food) < 0) return reply({ ok: false, error: 'food' });
+    }
     if (note.length > 1000) return reply({ ok: false, error: 'note' });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
       const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
-      sh.appendRow([new Date(), safe(name), guests, day1 ? 'Yes' : 'No', day2 ? 'Yes' : 'No', food, safe(note)]);
+      sh.appendRow([new Date(), safe(name), coming ? guests : 0, day1 ? 'Yes' : 'No', day2 ? 'Yes' : 'No', food, safe(note)]);
     } finally {
       lock.releaseLock();
     }
