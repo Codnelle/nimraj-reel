@@ -130,7 +130,7 @@ a { color: inherit; }
 /* ---------- the opening: behind the palms, out onto the beach, the card lifted up ----------
    Three photographs, one camera move. Each layer is laid out at its cover size by JS
    and moved by transform alone (origin top-left). */
-.intro { position: relative; height: 520svh; }
+.intro { position: relative; height: 400svh; } /* the walk lasts about three screen heights, as the brief has it */
 /* lvh plus the safe areas: on iOS the page scrolls under the status bar and the
    toolbar, so the film reaches past both edges and never shows paper around it */
 .intro__stage {
