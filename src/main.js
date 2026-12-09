@@ -23,7 +23,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomEase } from 'gsap/CustomEase';
 import Lenis from 'lenis';
-import { createPlayer, cover } from './film.js';
+import { cover } from './film.js';
 import { initRsvp } from './rsvp.js';
 import { finishLoader } from './loader.js';
 // where the site lives (/ in dev, /nimraj/ on GitHub Pages); public files are under it
@@ -33,33 +33,12 @@ gsap.registerPlugin(ScrollTrigger, CustomEase);
 // the one easing curve in the brief: slow in, slower out, no bounce
 const REEL = CustomEase.create('reel', '0.22,1,0.36,1');
 
-/* ---------- the opening film ---------------------------------------------- */
-// Frame sequences cut by scripts/beach.mjs from the 16:9 film. The phone set is
-// a centred 9:16 crop, expressed here as a fraction of the full frame.
-const FILM = {
-  d: { dir: `${BASE}img/beach/d/`, count: 91, w: 1600, h: 900, crop: { x: 0, w: 1 } },
-  m: { dir: `${BASE}img/beach/m/`, count: 85, w: 720, h: 1280, crop: { x: (1 - 81 / 256) / 2, w: 81 / 256 } },
-};
-const pickFilm = () => (matchMedia('(max-aspect-ratio: 1/1)').matches && innerWidth < 1024 ? 'm' : 'd');
-// The envelope in the film's last frame, as fractions of the full 16:9 frame.
-// Measured from both cuts' full-resolution last frames (they agree on the seal).
-const ENV_SRC = { x0: 0.4495, x1: 0.5552, y0: 0.5329, y1: 0.6282, sx: 0.502, sy: 0.5888 }; // sx/sy: the seal's centre
-// Where the envelope sits on screen at the last frame, for a given viewport.
-function envOnScreen(key, W, H) {
-  const s = FILM[key];
-  const f = cover(s.w, s.h, W, H);
-  const fx = (v) => ((v - s.crop.x) / s.crop.w) * s.w * f.s + f.dx;
-  const fy = (v) => v * s.h * f.s + f.dy;
-  const x0 = fx(ENV_SRC.x0), x1 = fx(ENV_SRC.x1), y0 = fy(ENV_SRC.y0), y1 = fy(ENV_SRC.y1);
-  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, sx: fx(ENV_SRC.sx), sy: fy(ENV_SRC.sy), w: x1 - x0, h: y1 - y0 };
-}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // *word* in the copy = the italic half of a heading
 const em = (s) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
 const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
 const two = (n) => String(n).padStart(2, '0');
 
 /* ---------- small pieces -------------------------------------------------- */
@@ -73,41 +52,6 @@ const tag = (no, name, take = true) => `<p class="tag"><b>${no}</b><span>${esc(n
 // breathing shadows: the painted palm frond, cast as a soft shadow that drifts over the paper
 const shade = (side = 'r') => `<img class="palmshade palmshade--${side}" src="${BASE}img/take/frond.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
 
-/* ---------- wax seal, in two halves so it can break ----------------------- */
-function seal(id) {
-  const pts = [];
-  for (let k = 0; k < 120; k++) {
-    const a = (k / 120) * Math.PI * 2;
-    const r = 44 * (1 + 0.03 * Math.sin(5 * a + 1.3) + 0.02 * Math.sin(9 * a + 0.4) + 0.012 * Math.sin(17 * a + 2.1));
-    pts.push(f([50 + r * Math.cos(a), 50 + r * Math.sin(a)]));
-  }
-  const mono = (dx, dy, fill) => `<g transform="translate(${dx} ${dy})" fill="${fill}"><text x="41" y="59" class="seal__l">R</text><rect x="49.6" y="40" width="0.8" height="22"/><text x="58.5" y="59" class="seal__l">N</text></g>`;
-  // Tide wax, matte, pressed with the monogram in Shell
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <defs>
-      <radialGradient id="${id}a" cx="40%" cy="34%" r="72%"><stop offset="0" stop-color="#2E7A8C"/><stop offset=".6" stop-color="#23697C"/><stop offset="1" stop-color="#1A5262"/></radialGradient>
-    </defs>
-    <path d="M${pts.join('L')}Z" fill="url(#${id}a)"/>
-    <circle cx="50" cy="50" r="30" fill="#215F70"/>
-    <circle cx="49.4" cy="49.4" r="30" fill="none" stroke="rgba(246,241,234,.14)" stroke-width="1.3"/>
-    <circle cx="50.6" cy="50.6" r="30" fill="none" stroke="rgba(30,34,24,.3)" stroke-width="1.3"/>
-    <g class="seal__mono">${mono(0.6, 0.7, 'rgba(30,34,24,.35)')}${mono(0, 0, '#F6F1EA')}</g>
-  </svg>`;
-}
-
-/* ---------- the invitation card (scene 04: close on the card) ------------- */
-function mainCard() {
-  return `<article class="card card--main" aria-label="The invitation">
-    ${monogram('mw-main', 'mono--main')}
-    <p class="caps card__fam">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families</p>
-    <p class="card__req">request the pleasure of your company<br>at the wedding of</p>
-    <h1 class="card__names"><span>${esc(W.couple.a)}</span><span class="card__amp">&amp;</span><span>${esc(W.couple.b)}</span></h1>
-    ${heart()}
-    <p class="card__when">Friday 26 &amp; Saturday 27 February 2027</p>
-    <p class="label card__where">Goa · India</p>
-  </article>`;
-}
-
 /* ---------- the top bar ---------------------------------------------------- */
 const NAV = [['cast', 'The Cast'], ['callsheets', 'Call Sheets'], ['goa', 'Goa'], ['faq', 'FAQ']];
 function bar() {
@@ -118,52 +62,36 @@ function bar() {
 }
 
 /* ---------- scenes 01–03: the walk to the beach ---------------------------- */
+// The client's storyboard (Visual Direction, page 5), in three frames: behind the
+// palms (0%), out onto the beach where the card lies in the sand (50%), the card
+// lifted up to the camera (100%). One camera move the guest drives by scrolling;
+// once the card is up, its paper becomes the page.
 function intro() {
+  const src = (n) => `<source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/open/${n}-m.webp"><img src="${BASE}img/open/${n}-d.webp"`;
   return `<section class="intro" id="top" aria-label="The opening">
     <div class="intro__stage">
-      <div class="film">
-        <div class="film__lens">
-          <picture class="film__still">
-            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/start-m.webp">
-            <img src="${BASE}img/beach/start-d.webp" alt="Golden hour over a quiet cove in Goa, seen from above the palms, an envelope lying on the sand" fetchpriority="high">
-          </picture>
-          <canvas class="film__canvas" aria-hidden="true"></canvas>
-          <picture class="film__hi" aria-hidden="true">
-            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/end-hd-m.webp">
-            <img src="${BASE}img/beach/end-hd-d.webp" alt="" loading="lazy" decoding="async">
-          </picture>
-          <picture class="film__plate" aria-hidden="true">
-            <source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="${BASE}img/beach/plate-hd-m.webp">
-            <img src="${BASE}img/beach/plate-hd-d.webp" alt="" loading="lazy" decoding="async">
-          </picture>
-        </div>
-        <i class="film__scrim" aria-hidden="true"></i>
-        <div class="film__title">
-          <p class="label film__date">26 &amp; 27 February 2027 · Goa</p>
-          <p class="film__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
-          ${heart('hr--film')}
-        </div>
-        <p class="label film__cue">Scroll<i></i></p>
-        <i class="film__paper" aria-hidden="true"></i>
-        <div class="mist" aria-hidden="true">
-          <i class="mist__l mist--veil"></i><i class="mist__l mist--high"></i><i class="mist__l mist--low"></i><i class="mist__l mist--left"></i><i class="mist__l mist--right"></i>
-        </div>
+      <div class="op" aria-hidden="true">
+        <i class="op__sky"></i>
+        <picture class="op__l op__beach">${src('beach')} alt="" decoding="async"></picture>
+        <picture class="op__l op__palms">${src('palms')} alt="" fetchpriority="high" decoding="async"></picture>
+        <picture class="op__l op__hands">${src('hands')} alt="" decoding="async"></picture>
+        <i class="op__shade"></i>
+        <i class="op__paper"></i>
       </div>
-      <div class="opener">
-        <i class="env__p env__shade" aria-hidden="true"></i>
-        <i class="env__p env__back liner" aria-hidden="true"></i>
-        <div class="opener__clip">
-          <div class="intro__card">${mainCard()}</div>
-          <div class="fold" aria-hidden="true">
-            <div class="fold__face fold__front"></div>
-            <div class="fold__face fold__back">${monogram('mw-cover', 'mono--cover')}</div>
-          </div>
-        </div>
-        <i class="env__p env__pocket" aria-hidden="true"><i class="env__warm"></i></i>
-        <div class="env__p env__flap" aria-hidden="true">
-          <i class="flap__out"><i class="env__warm"></i></i><i class="flap__in liner"></i>
-          <span class="env__seal">${seal('es')}</span>
-        </div>
+      <p class="vh">A path between the palms opens onto a beach in Goa; an invitation lies on the sand, and two hands lift it up to the camera.</p>
+      <div class="film__title">
+        <p class="label film__date">26 &amp; 27 February 2027 · Goa</p>
+        <h1 class="film__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</h1>
+        ${heart('hr--film')}
+      </div>
+      <p class="label film__cue">Scroll<i></i></p>
+      <div class="title">
+        ${monogram('mw-title', 'mono--title')}
+        <p class="title__inv"><span>You are</span> Invited</p>
+        ${heart('hr--title')}
+        <p class="title__req">The ${esc(W.families.a)} &amp; ${esc(W.families.b)} families request the pleasure of your company at the wedding of</p>
+        <p class="title__names">${esc(W.couple.a)} <em>&amp;</em> ${esc(W.couple.b)}</p>
+        <p class="label title__when">Friday 26 &amp; Saturday 27 February 2027 · Goa</p>
       </div>
     </div>
   </section>`;
@@ -442,186 +370,126 @@ document.documentElement.classList.add(STILL ? 'still' : 'm');
 $('#bar').classList.add('bar--film'); // the page opens on the film
 
 /* ---------- motion -------------------------------------------------------- */
-const FILM_END = 0.4;
-// The push-in continues the film's own camera move: scale grows exponentially (a
-// steady dolly) and starts at the speed the film was already moving.
-const PUSH_EASE = (t) => 0.3 * t + 0.7 * t * t;
-// each bank of mist arrives from, and leaves towards, its own side (in % of its size)
-const MIST = {
-  low: { from: { yPercent: 45 }, to: { yPercent: 40 } },
-  high: { from: { yPercent: -45 }, to: { yPercent: -40 } },
-  left: { from: { xPercent: -45 }, to: { xPercent: -45 } },
-  right: { from: { xPercent: 45 }, to: { xPercent: 45 } },
+// Where things are in each frame, as fractions of the frame (measured on the frames
+// in public/img/open). gap: the opening at the end of the palm path, and the
+// horizon seen through it. horizon / card: on the beach. held: the card in the hands.
+const OPEN = {
+  d: { w: 1344, h: 752, gap: { x: 0.4855, y: 0.462 }, horizon: 0.278, card: { x: 0.499, y: 0.789, w: 0.079 }, held: { x0: 0.316, y0: 0.112, x1: 0.676, y1: 0.888 } },
+  m: { w: 752, h: 1344, gap: { x: 0.4916, y: 0.498 }, horizon: 0.379, card: { x: 0.4985, y: 0.6645, w: 0.141 }, held: { x0: 0.242, y0: 0.309, x1: 0.744, y1: 0.657 } },
 };
-// how the camera sees the envelope on the sand: tilted back about 40°, which is
-// what turns a 3:2 envelope into the film's 2:1 shape
-const TILT = 40;
-const ENV_ASPECT = 1.5;
-const FLAP = 0.59; // the flap's tip (and the seal) as a fraction of the envelope's height
+const pickOpen = () => (matchMedia('(max-aspect-ratio: 1/1)').matches && innerWidth < 1024 ? 'm' : 'd');
 const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
-function opening() {
-  const stage = $('.intro__stage'), lens = $('.film__lens');
-  const opener = $('.opener'), clip = $('.opener__clip'), card = $('.card--main'), fold = $('.fold');
-  const parts = $$('.env__p'), flap = $('.env__flap'), back = $('.env__back'), sealEl = $('.env__seal');
-  const canvas = $('.film__canvas');
-  const key = pickFilm();
-  const player = createPlayer(canvas, FILM[key]);
-  player.resize();
-  player.load((p, i) => { if (i === 0) canvas.classList.add('on'); });
-  // the sharp last frame and its clean plate; fetched once the film has started loading
-  setTimeout(() => $$('.film__hi img, .film__plate img').forEach((i) => (i.loading = 'eager')), 1500);
-
-  // the folded half of the invitation shows the card's own top half on its inside
-  const ghost = card.cloneNode(true);
-  ghost.classList.add('card--ghost');
-  ghost.removeAttribute('aria-label');
-  ghost.setAttribute('aria-hidden', 'true');
-  ghost.inert = true;
-  $('.fold__front').append(ghost);
-
-  // everything the opening does, as plain numbers the timeline moves
-  const st = { f: 0, push: 0, glide: 0, on: 0, u: 0, warm: 1, drop: 0, flap: 0, slide: 0, lift: 0, unfold: 180, out: 0 };
-  let G = {}; // geometry, from measure()
+function opening(scrub = true) {
+  const stage = $('.intro__stage');
+  const beach = $('.op__beach'), palms = $('.op__palms'), hands = $('.op__hands');
+  const key = pickOpen(), F = OPEN[key];
+  // how far away the beach is when first seen through the palms
+  const FAR = key === 'd' ? 0.42 : 0.4;
+  const st = { walk: 0, push: 0, lift: 0, close: 0 };
+  let G = {};
 
   const measure = () => {
-    player.resize();
-    const vw = stage.clientWidth, vh = stage.clientHeight;
-    const r = envOnScreen(key, vw, vh);
-    const We = Math.min(vw * 0.84, 520), He = We / ENV_ASPECT;
-    opener.style.setProperty('--ew', `${We}px`);
-    opener.style.setProperty('--eh', `${He}px`);
-    flap.style.transformOrigin = `50% ${He / 2}px`;
-    lens.style.transformOrigin = `${r.sx}px ${r.sy}px`;
-    // the invitation where it finally rests
-    card.style.transform = 'none';
-    card.classList.remove('card--folded');
-    const sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect();
-    const L = { x: cr.left - sr.left, y: cr.top - sr.top, w: cr.width, h: cr.height };
-    Object.assign(fold.style, { left: `${L.x}px`, top: `${L.y}px`, width: `${L.w}px`, height: `${L.h / 2}px` });
-    const low = vh - He / 2 - Math.max(28, vh * 0.05);
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const c = cover(F.w, F.h, W, H);
+    const at = (x, y) => ({ x: c.dx + x * c.dw, y: c.dy + y * c.dh });
+    for (const el of [beach, palms, hands]) Object.assign(el.style, { width: `${c.dw}px`, height: `${c.dh}px`, left: `${c.dx}px`, top: `${c.dy}px` });
+    const gap = at(F.gap.x, F.gap.y);
+    const sea = at(F.card.x, F.horizon); // the horizon above the card, on the beach
+    const card = at(F.card.x, F.card.y);
+    const held = { a: at(F.held.x0, F.held.y0), b: at(F.held.x1, F.held.y1) };
+    const hw = held.b.x - held.a.x, hh = held.b.y - held.a.y;
     G = {
-      vw, vh, r, We, He, L, low,
-      zoom: Math.max(2, (1.6 * We) / r.w),
-      glide: { x: vw / 2 - r.sx, y: vh / 2 - r.sy },
-      // folded in half, the card has to fit inside the envelope
-      s0: Math.min((0.84 * We) / L.w, (1.8 * He) / L.h),
+      W, H, c, gap, sea, card,
+      held: { x: (held.a.x + held.b.x) / 2, y: (held.a.y + held.b.y) / 2, w: hw, h: hh },
+      // close in on the card in the sand, but only so far: the frame stays sharp
+      zCard: Math.min(2.3, Math.max(1, (hw * 1.02) / (F.card.w * c.dw))),
+      // push into the held card until its paper covers the screen
+      zHeld: Math.max(W / hw, H / hh) * 1.12,
     };
-    G.clipH = low + He / 2;
-    lastClip = lastFold = lastFlapZ = null;
+    // the card in the sand, as wide as it is once the camera has closed in, against the one in the hands
+    G.r0 = Math.min(1, (F.card.w * c.dw * G.zCard) / hw);
+    palms.style.transformOrigin = `${gap.x - c.dx}px ${gap.y - c.dy}px`;
     render();
   };
 
-  let lastClip = null, lastFold = null, lastFlapZ = null;
   function render() {
-    const { vw, vh, r, We, He, L, s0 } = G;
-    if (!We) return;
-    // the camera on the film's last frame
-    const S = Math.pow(G.zoom, st.push), gx = G.glide.x * st.glide, gy = G.glide.y * st.glide;
-    lens.style.transform = `translate(${gx}px, ${gy}px) scale(${S})`;
-    // the envelope: from exactly where the film shows it, to flat and centred, then low
-    const film = {
-      x: r.sx + (r.cx - r.sx) * S + gx,
-      y: r.sy + (r.cy - r.sy) * S + gy,
-      s: (0.98 * r.w * S) / We, // its middle is a little narrower than its near edge
-      t: TILT,
-    };
-    const ty = lerp(vh / 2, G.low, st.drop);
-    const e = { x: lerp(film.x, vw / 2, st.u), y: lerp(film.y, ty, st.u), s: lerp(film.s, 1, st.u), t: lerp(film.t, 0, st.u) };
-    const sink = st.out * vh * 0.6;
-    // a long lens while the camera sees it low on the sand; closer once it's overhead, so the flap opens with depth
-    const base = `translate(${e.x - We / 2}px, ${e.y - He / 2 + sink}px) scale(${e.s}) perspective(${He * lerp(6.8, 2.4, st.u)}px) rotateX(${e.t}deg)`;
-    const op = st.on * (1 - st.out);
-    for (const el of parts) {
-      el.style.transform = el === flap ? `${base} translateY(${-He / 2}px) rotateX(${-st.flap}deg) translateY(${He / 2}px)` : base;
-      // the lining only once the envelope is fully there, so it never shows through the fade
-      el.style.opacity = el === back ? (st.on > 0.999 ? op : 0) : op;
+    const { gap, sea, card, held, c } = G;
+    if (!c) return;
+    // 1. the walk: the palms pass either side of the camera; the beach comes up to meet it
+    const w = st.walk, we = w * w * (3 - 2 * w);
+    const k = 1 + Math.pow(w, 2.2) * 5.2;
+    palms.style.transform = `scale(${k})`;
+    palms.style.opacity = 1 - clamp01((w - 0.6) / 0.34);
+    palms.style.filter = w > 0.25 ? `blur(${(clamp01((w - 0.25) / 0.55) * 9).toFixed(2)}px)` : 'none';
+    // the beach: its horizon starts in the gap, small and far, and arrives full frame
+    // it fills the frame a little before the palms have gone, so no edge of it ever shows
+    const wb = clamp01(w / 0.82), wbe = wb * wb * (3 - 2 * wb);
+    const s = lerp(FAR, 1, wbe);
+    const ax = lerp(gap.x, sea.x, wbe), ay = lerp(gap.y, sea.y, wbe);
+    // 2. out onto the beach and in towards the card
+    const p = st.push, pe = p * p * (3 - 2 * p);
+    const z = lerp(1, G.zCard, Math.pow(pe, 1.4));
+    // compose: place the horizon point at (ax, ay) at scale s, then close in on the card
+    const hx = sea.x - c.dx, hy = sea.y - c.dy;
+    const cx = card.x, cy = card.y;
+    // where the card would be after the walk transform, then zoom about it towards the centre
+    const tx = ax - hx * s - c.dx, ty = ay - hy * s - c.dy;
+    const kx = c.dx + tx + (cx - c.dx) * s, ky = c.dy + ty + (cy - c.dy) * s; // card on screen after the walk
+    const gx = lerp(kx, held.x, pe), gy = lerp(ky, held.y, pe);
+    const S = s * z;
+    let bx = gx - (cx - c.dx) * S, by = gy - (cy - c.dy) * S; // the frame's top-left on screen
+    if (S >= 1) { // once it is full frame, keep it covering the screen
+      bx = Math.min(0, Math.max(G.W - c.dw * S, bx));
+      by = Math.min(0, Math.max(G.H - c.dh * S, by));
     }
-    sealEl.style.transform = `translate(-50%, -50%) rotateX(${-e.t}deg)`;
-    const fz = st.flap > 90 ? 0 : 4;
-    if (fz !== lastFlapZ) {
-      flap.style.zIndex = lastFlapZ = fz;
-      sealEl.style.visibility = fz ? 'visible' : 'hidden'; // past upright, the seal faces the sand
-    }
-    opener.style.setProperty('--warm', st.warm);
-
-    // the invitation: tucked in the envelope, slid out, then lifted into place
-    const top = G.low - He / 2;
-    const yIn = top + He * 0.95 - (s0 * L.h) / 2, yOut = top + He * 0.05 - (s0 * L.h) / 2;
-    const cy = lerp(lerp(yIn, yOut, st.slide), L.y + L.h / 2, st.lift);
-    const cs = lerp(s0, 1, st.lift);
-    const dx = (vw / 2 - (L.x + L.w / 2)) * (1 - st.lift);
-    const move = `translate(${dx}px, ${cy - (L.y + L.h / 2)}px) scale(${cs})`;
-    card.style.transform = move;
-    fold.style.transform = `${move} perspective(${L.h * 3}px) rotateX(${-st.unfold}deg)`;
-    const seen = st.flap > 0.5 ? 1 : 0;
-    card.style.opacity = fold.style.opacity = seen;
-    const folded = st.unfold > 0.5;
-    if (folded !== lastFold) {
-      card.classList.toggle('card--folded', folded);
-      fold.style.visibility = folded ? 'visible' : 'hidden';
-      lastFold = folded;
-    }
-    // inside the envelope the card is hidden below its edge; once out, it's free
-    const free = st.lift > 0;
-    if (free !== lastClip) {
-      clip.style.height = free ? '100%' : `${G.clipH}px`;
-      clip.style.zIndex = free ? 5 : 2;
-      lastClip = free;
-    }
+    beach.style.transform = `translate(${bx - c.dx}px, ${by - c.dy}px) scale(${S})`;
+    // 3. two hands lift the card: it comes up out of the sand, exactly where it lay, towards the camera
+    const l = st.lift, le = l * l * (3 - 2 * l);
+    hands.style.opacity = clamp01(l * 2.2);
+    // 4. the camera pushes into the card; its paper becomes the page
+    const q = st.close, qe = q * q;
+    const Z = lerp(1, G.zHeld, qe) * lerp(1.1, 1, le); // never below cover size, so its edges never show
+    // the held card's centre: drawn to the middle of the screen as we close in
+    const lx = held.x - c.dx, ly = held.y - c.dy;
+    const ox = lerp(held.x, G.W / 2, qe), oy = lerp(held.y, G.H / 2, qe);
+    hands.style.transform = `translate(${ox - c.dx - lx * Z}px, ${oy - c.dy - ly * Z}px) scale(${Z})`;
+    // while it rises, only the card and the hands round it show, opening out to the whole frame
+    if (le < 0.999) {
+      const R = lerp(held.w * G.r0 * 0.75, Math.hypot(G.W, G.H), le) / Z;
+      hands.style.maskImage = hands.style.webkitMaskImage = `radial-gradient(circle at ${lx}px ${ly}px, #000 ${R.toFixed(1)}px, transparent ${(R * 1.7).toFixed(1)}px)`;
+    } else hands.style.maskImage = hands.style.webkitMaskImage = 'none';
+    // close enough to the paper, the lens loses focus on it
+    hands.style.filter = q > 0.5 ? `blur(${(clamp01((q - 0.5) / 0.5) * 6).toFixed(2)}px)` : 'none';
   }
 
   measure();
+  if (!scrub) return { measure };
   ScrollTrigger.addEventListener('refreshInit', measure);
-  addEventListener('resize', () => player.resize());
 
   const bar = $('#bar');
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     onUpdate: render,
     scrollTrigger: {
-      trigger: '.intro', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true,
-      onUpdate: (s) => bar.classList.toggle('bar--film', s.progress < 0.555),
+      trigger: '.intro', start: 'top top', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true,
+      onUpdate: (t) => bar.classList.toggle('bar--film', t.progress < 0.86),
     },
   });
-
-  // the film, then the camera keeps moving in on its last frame
-  tl.to(st, { f: FILM[key].count - 1, duration: FILM_END, onUpdate: () => player.draw(st.f) }, 0)
-    .to('.film__title', { opacity: 0, y: -40, duration: 0.08 }, 0.02)
+  tl.to('.film__title', { opacity: 0, y: -30, filter: 'blur(6px)', duration: 0.07 }, 0.01)
     .to('.film__cue', { opacity: 0, duration: 0.04 }, 0)
-    .to('.film__scrim', { opacity: 0, duration: 0.1 }, 0.04)
-    .fromTo('.film__hi', { opacity: 0 }, { opacity: 1, duration: 0.01 }, FILM_END - 0.01)
-    .to(st, { push: 1, duration: 0.15, ease: PUSH_EASE }, FILM_END)
-    .to(st, { glide: 1, duration: 0.11, ease: 'sine.inOut' }, FILM_END + 0.01)
-    // the page's envelope takes over, then the photo's own is painted out beneath it
-    .to(st, { on: 1, duration: 0.015 }, 0.455)
-    .fromTo('.film__plate', { opacity: 0 }, { opacity: 1, duration: 0.002 }, 0.47)
-    // the camera cranes up to look straight down; the sunset light leaves the paper
-    .to(st, { u: 1, duration: 0.1, ease: 'power1.inOut' }, 0.47)
-    .to(st, { warm: 0, duration: 0.09 }, 0.49)
-    // under the mist, sand becomes paper
-    .to('.film__paper', { opacity: 1, duration: 0.02 }, 0.555)
-    // the envelope opens, and the invitation comes out
-    .to(st, { drop: 1, duration: 0.035, ease: 'power1.inOut' }, 0.585)
-    .to(st, { flap: 180, duration: 0.05, ease: 'power1.inOut' }, 0.615)
-    .to(st, { slide: 1, duration: 0.06, ease: 'power1.inOut' }, 0.665)
-    .to(st, { lift: 1, duration: 0.085, ease: 'power2.inOut' }, 0.725)
-    .to(st, { unfold: 0, duration: 0.055, ease: 'power1.inOut' }, 0.745)
-    .to(st, { out: 1, duration: 0.055, ease: 'power1.in' }, 0.735);
-  // sea mist rolls in around the envelope, and parts again over the paper
-  Object.entries(MIST).forEach(([k, m], i) => {
-    tl.fromTo(`.mist--${k}`, { ...m.from, scale: 1.25, opacity: 0 }, { xPercent: 0, yPercent: 0, scale: 1, opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.47 + i * 0.008)
-      .to(`.mist--${k}`, { ...m.to, scale: 1.3, opacity: 0, duration: 0.07, ease: 'power1.in' }, 0.575 + i * 0.006);
-  });
-  tl.fromTo('.mist--veil', { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 0.9, duration: 0.05 }, 0.5)
-    .to('.mist--veil', { scale: 1.2, opacity: 0, duration: 0.06, ease: 'power1.in' }, 0.585);
-  // once the invitation has settled, the monogram's watercolour wash blooms in behind the letters
-  tl.fromTo('.card--main:not(.card--ghost) .mono', { opacity: 0.35, filter: 'blur(3px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.06, ease: 'power2.out' }, 0.8);
-  tl.set({}, {}, 1); // keep the clock at exactly 0–1
+    .to(st, { walk: 1, duration: 0.4 }, 0)
+    .to('.op__shade', { opacity: 0, duration: 0.14 }, 0.04)
+    .to(st, { push: 1, duration: 0.24 }, 0.4)
+    .to(st, { lift: 1, duration: 0.09, ease: 'sine.inOut' }, 0.57)
+    .to(st, { close: 1, duration: 0.2, ease: 'power1.in' }, 0.68)
+    .fromTo('.op__paper', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.83)
+    .fromTo('.title > *', { opacity: 0, y: 24, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.08, stagger: 0.012, ease: REEL }, 0.86);
+  tl.set({}, {}, 1);
   render();
-
-  // a phone turned sideways (or a window resized across the breakpoint) needs the other cut
-  matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change', () => { if (pickFilm() !== key) location.reload(); });
+  matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change', () => { if (pickOpen() !== key) location.reload(); });
+  return { measure };
 }
 
 function motion() {
@@ -705,9 +573,9 @@ document.fonts.ready.then(() => {
   document.documentElement.classList.add('lit'); // late-needed images (the mist) may load now
   if (!STILL) motion();
   // still: the film is a plain first frame; the bar turns to ink once it has passed
-  else ScrollTrigger.create({ trigger: '.film', start: 'top top', end: 'bottom 64px', toggleClass: { targets: '#bar', className: 'bar--film' } });
+  else { opening(false); ScrollTrigger.create({ trigger: '.intro__stage', start: 'top top', end: 'bottom 64px', toggleClass: { targets: '#bar', className: 'bar--film' } }); }
   ScrollTrigger.refresh();
   window.REEL = Object.assign(window.REEL || {}, { ready: true });
 });
 // the loader leaves once the type is in and the film's first frame is ready
-finishLoader(Promise.all([document.fonts.ready, $('.film img')?.decode?.().catch(() => {})]));
+finishLoader(Promise.all([document.fonts.ready, $('.op__palms img')?.decode?.().catch(() => {})]));

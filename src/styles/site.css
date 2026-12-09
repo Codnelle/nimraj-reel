@@ -127,121 +127,68 @@ a { color: inherit; }
   .bar__rsvp { padding: 12px 20px; }
 }
 
-/* ---------- the invitation card -------------------------------------------- */
-.card {
-  position: relative; width: var(--cw); container-type: inline-size;
-  padding: 44px 30px 46px; text-align: center; color: var(--ink);
-  background: var(--grain), var(--card);
-  box-shadow: 0 1px 2px rgba(60, 45, 25, 0.1), 0 18px 40px -22px rgba(60, 45, 25, 0.3), 0 50px 80px -50px rgba(60, 45, 25, 0.25);
-}
-.mono--main { width: 66%; height: auto; margin: -6px auto 10px; }
-.card__fam { font-size: 13px; letter-spacing: 0.2em; }
-.card__req { margin-top: 10px; font: italic 300 17px/1.5 var(--read); color: var(--ink-2); }
-.card__names { margin: 16px 0 0; display: flex; flex-direction: column; align-items: center; font: 400 15.5cqw/1 var(--serif); letter-spacing: -0.01em; }
-.card__amp { font-style: italic; font-size: 0.55em; line-height: 1.2; color: var(--drift); }
-.card .hr { margin: 20px auto 16px; }
-.card__when { font: 400 17px/1.5 var(--read); }
-.card__where { margin-top: 10px; }
-
-/* ---------- the opening: film, then the envelope ---------------------------- */
-.intro { position: relative; height: 820svh; }
+/* ---------- the opening: behind the palms, out onto the beach, the card lifted up ----------
+   Three photographs, one camera move. Each layer is laid out at its cover size by JS
+   and moved by transform alone (origin top-left). */
+.intro { position: relative; height: 520svh; }
 /* lvh plus the safe areas: on iOS the page scrolls under the status bar and the
    toolbar, so the film reaches past both edges and never shows paper around it */
 .intro__stage {
   position: sticky; top: calc(-1 * env(safe-area-inset-top, 0px)); overflow: hidden;
   height: 100svh; height: calc(100lvh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
 }
-.film { position: absolute; inset: 0; background: #C9A57E; }
-.film__lens { position: absolute; inset: 0; will-change: transform; }
-.film__still, .film__canvas, .film__hi, .film__plate { position: absolute; inset: 0; width: 100%; height: 100%; }
-.film__hi, .film__plate { opacity: 0; }
-.film__canvas { opacity: 0; transition: opacity 0.6s; }
-.film__canvas.on { opacity: 1; }
-.film__scrim { position: absolute; inset: 0; background: linear-gradient(rgba(30, 34, 24, 0.36), rgba(30, 34, 24, 0) 26%, rgba(30, 34, 24, 0) 62%, rgba(30, 34, 24, 0.4)); }
-.film__title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-62%); padding: 0 22px; text-align: center; color: var(--shell); text-shadow: 0 1px 24px rgba(30, 34, 24, 0.35); }
+.op { position: absolute; inset: 0; overflow: hidden; background: #2A2D20; }
+/* the sky over the far beach, for while it is still small in the gap */
+.op__sky { position: absolute; inset: 0; background: linear-gradient(#78A6BE, #9DBFCB 38%, #D9CDB8 62%, #C9A67F); }
+.op__l { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; will-change: transform; }
+.op__l img { display: block; width: 100%; height: 100%; }
+.op__beach { -webkit-mask-image: linear-gradient(transparent 0, #000 24%); mask-image: linear-gradient(transparent 0, #000 24%); }
+.op__hands { opacity: 0; }
+.op__shade { position: absolute; inset: 0; background: linear-gradient(rgba(23, 26, 18, 0.5), rgba(23, 26, 18, 0) 34%, rgba(23, 26, 18, 0) 58%, rgba(23, 26, 18, 0.55)); }
+.op__paper { position: absolute; inset: 0; opacity: 0; background: var(--grain), var(--shell); }
+
+.film__title { position: absolute; z-index: 2; left: 0; right: 0; top: 50%; transform: translateY(-64%); padding: 0 22px; text-align: center; color: var(--shell); text-shadow: 0 1px 28px rgba(23, 26, 18, 0.45); pointer-events: none; }
 .film__date { color: inherit; letter-spacing: 0.3em; }
 .film__names { margin: 14px 0 0; font: 400 48px/1.05 var(--serif); letter-spacing: -0.015em; }
 .film__names em { color: var(--dune); }
 .hr--film i { background: color-mix(in srgb, var(--shell) 70%, transparent); }
 @media (min-width: 900px) { .film__names { font-size: 112px; line-height: 1; } }
 @media (max-width: 600px) { .film__names em { display: block; font-size: 0.8em; } }
-.film__cue { position: absolute; left: 0; right: 0; bottom: 5svh; bottom: calc(5svh + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 12px; color: var(--shell); }
+.film__cue { position: absolute; z-index: 2; left: 0; right: 0; bottom: 5svh; bottom: calc(5svh + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 12px; color: var(--shell); }
 .film__cue i { width: 1px; height: 42px; background: currentColor; transform-origin: 50% 0; animation: cue 2.8s var(--ease) infinite; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: 50% 0; } 50.1% { transform-origin: 50% 100%; } 100% { transform: scaleY(0); transform-origin: 50% 100%; } }
-.film__paper { position: absolute; inset: 0; opacity: 0; background: var(--grain), var(--shell); }
 
-/* sea mist for the hand-off: five banks, each drifting in from its own side.
-   The banks load only once the page is ready (.lit), so they never hold up the fonts. */
-.mist { position: absolute; inset: 0; pointer-events: none; }
-.mist__l { position: absolute; inset: -6%; opacity: 0; background: center / cover no-repeat; will-change: transform, opacity; }
-.lit .mist--low { background-image: url('/img/royal/cloud-low.webp'); -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 96%); mask-image: linear-gradient(to top, #000 45%, transparent 96%); }
-.lit .mist--high { background-image: url('/img/royal/cloud-high.webp'); -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 96%); mask-image: linear-gradient(to bottom, #000 45%, transparent 96%); }
-.lit .mist--left { background-image: url('/img/royal/cloud-left.webp'); background-position: 0% 50%; -webkit-mask-image: linear-gradient(to right, #000 35%, transparent 95%); mask-image: linear-gradient(to right, #000 35%, transparent 95%); }
-.lit .mist--right { background-image: url('/img/royal/cloud-right.webp'); background-position: 100% 50%; -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%); mask-image: linear-gradient(to left, #000 35%, transparent 95%); }
-.lit .mist--veil { background-image: url('/img/royal/cloud-veil.webp'); }
-
-/* the opener: the page's own envelope, which takes over from the filmed one.
-   Every part is laid out at the top-left of the stage at its final size and
-   placed by transform alone; JS sets --ew/--eh and each part's transform. */
-.opener { position: absolute; inset: 0; pointer-events: none; --warm: 1; }
-.opener__clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; z-index: 2; }
-.intro__card { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; height: 100lvh; display: grid; place-items: center; padding: 72px 0 40px; }
-.intro__card .card { pointer-events: auto; transform-origin: 50% 50%; will-change: transform; }
-.m .intro__card .card--main { opacity: 0; }
-.card--folded { clip-path: inset(calc(50% + 4px) -60px -120px -60px); } /* only the half still lying flat */
-
-.env__p { position: absolute; left: 0; top: 0; display: block; width: var(--ew); height: var(--eh); transform-origin: 50% 50%; opacity: 0; will-change: transform, opacity; }
-/* on the sand: the long low shadow of the sunset; on paper, only a soft lift */
-.env__shade { z-index: 0; opacity: 0; }
-.env__shade::before { content: ''; position: absolute; left: -3%; right: -5%; top: 62%; height: 62%; background: radial-gradient(closest-side, rgba(62, 38, 20, 0.62), rgba(62, 38, 20, 0) 100%); opacity: var(--warm); }
-.env__back { z-index: 1; border-radius: 2px; box-shadow: 0 1px 2px rgba(60, 45, 25, 0.16), 0 22px 40px -22px rgba(60, 45, 25, 0.4); }
-/* the lining: sea-glass on Shell */
-.liner {
-  background:
-    repeating-linear-gradient(45deg, transparent 0 15px, color-mix(in srgb, var(--shell) 40%, transparent) 15px 16px),
-    repeating-linear-gradient(-45deg, transparent 0 15px, color-mix(in srgb, var(--shell) 40%, transparent) 15px 16px),
-    var(--lagoon);
+/* the card, become the page: its monogram and its words, on the paper */
+.title { position: absolute; z-index: 3; inset: 0; display: grid; align-content: center; justify-items: center; padding: 84px 24px 48px; text-align: center; color: var(--ink); }
+.m .title > * { opacity: 0; }
+.mono--title { width: min(300px, 64vw); height: auto; margin-bottom: 6px; }
+.title__inv { display: grid; font: 400 40px/1 var(--serif); letter-spacing: 0.3em; text-transform: uppercase; padding-left: 0.3em; }
+.title__inv span { font-size: 0.42em; letter-spacing: 0.4em; margin-bottom: 0.5em; }
+.hr--title { margin: 22px auto 20px; }
+.title__req { max-width: 24em; font: italic 300 17px/1.5 var(--read); color: var(--ink-2); }
+.title__names { margin-top: 12px; font: 400 46px/1.02 var(--serif); letter-spacing: -0.015em; }
+.title__names em { color: var(--drift); }
+.title__when { margin-top: 18px; }
+@media (max-width: 600px) { .title__names em { display: block; font-size: 0.7em; line-height: 1.2; } }
+@media (min-width: 900px) {
+  .mono--title { width: 320px; }
+  .title__inv { font-size: 56px; }
+  .title__req { font-size: 20px; }
+  .title__names { font-size: 92px; }
 }
-.env__pocket {
-  z-index: 3; border-radius: 2px;
-  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
-  background:
-    linear-gradient(152deg, transparent 49.6%, rgba(60, 45, 25, 0.07) 50%, transparent 64%),
-    linear-gradient(208deg, transparent 49.6%, rgba(60, 45, 25, 0.07) 50%, transparent 64%),
-    linear-gradient(to top, rgba(60, 45, 25, 0.06), transparent 40%),
-    var(--grain), var(--card);
+@media (min-width: 900px) and (max-height: 820px) {
+  .mono--title { width: 240px; }
+  .title__inv { font-size: 46px; }
+  .title__names { font-size: 76px; }
 }
-.env__pocket::after { content: ''; position: absolute; inset: 0; z-index: 1; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polyline points='0,1 50,60.6 100,1' fill='none' stroke='rgba(90,58,30,0.28)' stroke-width='2' vector-effect='non-scaling-stroke'/></svg>") 0 0 / 100% 100%; }
-.env__flap { z-index: 4; height: calc(var(--eh) * 0.59); transform-style: preserve-3d; will-change: transform; } /* opacity hints would flatten its 3D */
-.flap__out, .flap__in { position: absolute; inset: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.flap__out { clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(to bottom, rgba(60, 45, 25, 0.02), rgba(60, 45, 25, 0.09)), var(--grain), var(--shell); }
-.flap__out::after { content: ''; position: absolute; inset: 0; z-index: 1; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polyline points='0,0 50,100 100,0' fill='none' stroke='rgba(255,246,232,0.9)' stroke-width='2.4' vector-effect='non-scaling-stroke'/></svg>") 0 0 / 100% 100%; }
-.flap__in { clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: rotateX(180deg); }
-/* the sunset on the paper, measured off the filmed envelope; it lifts as the camera rises */
-.env__warm { position: absolute; inset: 0; display: block; opacity: calc(var(--warm) * 0.9); }
-.env__pocket .env__warm { background: linear-gradient(#E6C8AB, #E0C2A6 70%, #D9BDA3); }
-.flap__out .env__warm { background: linear-gradient(#F7D8B8, #EACAAC 70%, #E4C5A8); }
-.env__seal { position: absolute; left: 50%; top: 100%; width: 18%; aspect-ratio: 1; transform: translate(-50%, -50%); backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
-.env__seal svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.env__seal .seal__mono { opacity: calc(1 - var(--warm)); }
-.seal__l { font: italic 400 22px var(--serif); text-anchor: middle; }
 
-/* the invitation's folded top half: its own top half inside, a plain cover outside */
-.fold { position: absolute; transform-origin: 50% 100%; transform-style: preserve-3d; visibility: hidden; opacity: 0; pointer-events: none; }
-.fold__face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.card--ghost { position: absolute; left: 0; top: 0; margin: 0; box-shadow: none; }
-.fold__back { transform: rotateX(180deg); background: var(--grain), var(--card); box-shadow: 0 1px 2px rgba(60, 45, 25, 0.12); display: grid; place-items: center; }
-.mono--cover { width: 58%; height: auto; }
-
-/* ?still / reduced motion: the first frame of the film, then the invitation on the paper */
-.still .intro { height: auto; padding: 0 0 40px; }
-.still .intro__stage { position: static; height: auto; overflow: visible; }
-.still .film { position: relative; height: 100svh; height: 100lvh; margin-bottom: 120px; }
-.still .film__canvas, .still .film__paper, .still .film__cue, .still .mist, .still .film__hi { display: none; }
-.still .intro__card { position: static; height: auto; padding: 0; }
-.still .opener, .still .opener__clip { position: static; height: auto; overflow: visible; }
-.still .env__p, .still .fold, .still .film__plate { display: none; }
-.still .card--main { margin: 0 auto; }
+/* ?still / reduced motion: the first frame, then the card's words on the paper */
+.still .intro { height: auto; }
+.still .intro__stage { position: relative; height: auto; overflow: visible; }
+.still .op { position: relative; height: 100svh; height: 100lvh; }
+.still .film__title { top: 50svh; }
+.still .film__cue, .still .op__hands, .still .op__paper { display: none; }
+.still .title { position: relative; inset: auto; padding: 120px 24px 40px; }
 
 /* ============================================================================
    The scenes after the opening. Built from the direction's own material: its
@@ -547,5 +494,5 @@ figure > .label { margin-top: 14px; }
 /* Bodoni at a text optical size: the brief's headings keep their thin strokes visible,
    where the display cut thins them to threads on a phone and over the film.
    Last in the file, because the font shorthand resets variation settings. */
-.h1, .h2, .film__names, .card__names, .cr__star, .cr__list dd, .cr__you, .qa summary, .inv__sig, .cd__u b, .bar__mark { font-variation-settings: 'opsz' 24; }
+.h1, .h2, .film__names, .title__names, .title__inv, .cr__star, .cr__list dd, .cr__you, .qa summary, .inv__sig, .cd__u b, .bar__mark { font-variation-settings: 'opsz' 24; }
 .h1--xl, .cr__star { font-variation-settings: 'opsz' 48; }
