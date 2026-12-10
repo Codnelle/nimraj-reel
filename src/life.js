@@ -34,8 +34,13 @@ export function guide(src) {
   const bird = document.createElement('img');
   Object.assign(bird, { src, alt: '', className: 'guide', decoding: 'async' });
   bird.setAttribute('aria-hidden', 'true');
+  // if the picture cannot load, the RSVP's own painted bird stays in its place instead
+  bird.onerror = () => { bird.remove(); document.documentElement.classList.remove('has-guide'); };
   document.body.append(bird);
   document.documentElement.classList.add('has-guide');
+  // it flies for every guest (phones on battery saver or with Reduce Motion report "reduce",
+  // and it was hidden from all of them); for those it glides without the hover's bob and tilt
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   let x = innerWidth + 40, y = innerHeight * 0.3, w = 0, face = 1, alpha = 0, vx = 0, vy = 0, last = performance.now();
   // big enough to be noticed on a phone (it was a fingertip), and still small beside the flowers
@@ -107,7 +112,7 @@ export function guide(src) {
     if (!on && alpha < 0.01) { x = tx; y = ty; } // it re-enters from where it is wanted
 
     // hovering: a small bob and a tilt into the direction of flight; still once landed
-    const hover = glued ? 0 : 1;
+    const hover = glued || calm.matches ? 0 : 1;
     const bob = Math.sin(t * 4.6) * 4 * hover, tilt = clamp(vy * 0.02, -14, 14) * hover + Math.sin(t * 2.3) * 2 * hover;
     bird.style.opacity = alpha.toFixed(3);
     bird.style.width = `${w.toFixed(1)}px`;

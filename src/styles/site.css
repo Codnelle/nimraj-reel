@@ -660,7 +660,6 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .palmshade, .film__chev svg, .m .wc { animation: none !important; }
   .film__chev svg:not(.vh) { opacity: 0.8; }
-  .guide { display: none; }
 }
 
 /* Bodoni at a text optical size: the brief's headings keep their thin strokes visible,
