@@ -1,8 +1,11 @@
 /**
  * The reply card writes each RSVP as a new row of the guest sheet.
  *
- * Set up once (in the Google Sheet, signed in as its owner):
- *   1. Extensions → Apps Script. Replace everything in Code.gs with this file. Save.
+ * Set up once, on a computer, signed in as the sheet's owner (if the browser is signed in to more
+ * than one Google account, use a private/incognito window with only that account, or Apps Script
+ * answers "Sorry, unable to open the file at present"):
+ *   1. Either open the sheet and choose Extensions → Apps Script, or go to script.google.com and
+ *      click New project. Replace everything in Code.gs with this file. Save.
  *   2. Deploy → New deployment → type "Web app".
  *        Execute as: Me    Who has access: Anyone
  *      Deploy, allow the permissions it asks for, and copy the Web app URL (ends in /exec).
@@ -15,6 +18,9 @@
  * A guest who can't come is written with 0 guests, No for both days and "Not coming" as the food.
  */
 const SHEET = 'Sheet1';
+// the guest sheet, by its ID (from its address), so the script also works as its own project
+// at script.google.com, not only when opened from the sheet's Extensions menu
+const SHEET_ID = '1Uvhj1N4xUaDSDrVjiw2vdsUldguCsmPLV4LGDxk2CaU';
 const FOODS = ['vegetarian', 'non-veg', 'Jain'];
 const FOLDER = 'Wedding RSVP IDs';
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'];
@@ -42,7 +48,7 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+      const sh = (SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID)).getSheetByName(SHEET);
       const links = saveIds(name, ids);
       sh.appendRow([new Date(), safe(name), coming ? guests : 0, day1 ? 'Yes' : 'No', day2 ? 'Yes' : 'No', food, safe(note), safe(names.join(', ')), links.join('\n')]);
     } finally {
