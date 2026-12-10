@@ -6,7 +6,9 @@
 // is saved (and the card says so). The guest's own copy of the reply (never their IDs)
 // is kept on their phone, so the card and the credits remember it on the next visit.
 
-const SHEET = import.meta.env.VITE_RSVP_SHEET_URL;
+// the web app's address is public by nature (it is in the page's code): all it can do is add a reply,
+// so the live one is written here; VITE_RSVP_SHEET_URL, if set, takes its place (a test sheet)
+const SHEET = import.meta.env.VITE_RSVP_SHEET_URL || 'https://script.google.com/macros/s/AKfycbxIzrOZ09LSrp8uPBnhu6id9wRsaLqGQ4nOCRxhd7SIEIX0sqq3L8mnBDJ6rBlJ1P_j/exec';
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const SUPA = !!(URL_ && KEY);
