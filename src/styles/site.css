@@ -913,11 +913,11 @@ p { text-wrap: pretty; }
 }
 
 /* the colour palette: four to a row, each a round swatch with its name under it */
-.pal { list-style: none; margin: 16px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 10px; }
+.pal { list-style: none; margin: 16px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; }
 .pal li { display: grid; justify-items: center; gap: 9px; text-align: center; }
-.pal i { width: min(100%, 64px); aspect-ratio: 1; border-radius: 50%; background: var(--img, none) center / cover, var(--c); box-shadow: inset 0 0 0 1px rgba(30, 34, 24, 0.12), 0 6px 14px -8px rgba(30, 34, 24, 0.35); }
+.pal i { width: min(100%, 48px); aspect-ratio: 1; border-radius: 50%; background: var(--img, none) center / cover, var(--c); box-shadow: inset 0 0 0 1px rgba(30, 34, 24, 0.12), 0 6px 14px -8px rgba(30, 34, 24, 0.35); }
 .pal span { font: 400 10px/1.35 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
-@media (min-width: 900px) { .pal { gap: 24px 18px; } .pal i { width: 84px; } .pal span { font-size: 11px; } }
+@media (min-width: 900px) { .pal { gap: 24px 18px; } .pal i { width: 72px; } .pal span { font-size: 11px; } }
 /* the dates and the venue each take their own line, at every size */
 .title__when span:first-of-type { display: none; }
 .title__when span:last-child { display: block; }
@@ -937,3 +937,8 @@ p { text-wrap: pretty; }
 .op--film .op__film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
 .op--film > :not(.op__film):not(.op__paper) { display: none; }
 .op--film { background: #0D110E; }
+
+/* the first section is the invitation's own cotton paper: the fibres of the card in the
+   brief's photograph, evened out to Shell and tiled (public/img/cotton.webp, 256px) */
+:root { --cotton: url('/img/cotton.webp'); }
+.op__paper, .still .title { background: var(--cotton) 0 0 / 256px 256px repeat, var(--shell); }

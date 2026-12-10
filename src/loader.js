@@ -52,7 +52,9 @@ export async function finishLoader(ready) {
   const open = document.getAnimations?.().find((a) => a.animationName === 'ld-open');
   // and hold it open a beat, so the clap reads as a clap
   // never hold a guest on a slow connection: after 3.5 s the slate is ready whatever is still loading
-  await Promise.all([Promise.race([ready, sleep(3500)]), (open ? Promise.race([open.finished.catch(() => {}), sleep(2600)]) : sleep(1700)).then(() => sleep(450))]);
+  // with the film's own slate there is no clapper to wait for: only the first frame
+  const slate = ld.querySelector('.ld__slate');
+  await Promise.all([Promise.race([ready, sleep(3500)]), slate ? (open ? Promise.race([open.finished.catch(() => {}), sleep(2600)]) : sleep(1700)).then(() => sleep(450)) : sleep(200)]);
 
   for (;;) {
     // the page stays still behind the slate (Lenis starts with the page, after this script)
@@ -61,6 +63,26 @@ export async function finishLoader(ready) {
     ld.classList.add('ld--ready');
     ld.setAttribute('aria-label', 'The slate. Scroll to begin');
     await scrolled;
+    if (!slate) {
+      // the film claps its own slate as the guest scrolls: the cover lifts straight away
+      ld.classList.remove('ld--again');
+      ld.classList.add('ld--out');
+      html.classList.remove('ld-on');
+      ld.setAttribute('aria-hidden', 'true');
+      lenis?.start();
+      await sleep(750);
+      await backAtTop();
+      window.REEL?.lenis?.stop();
+      html.classList.add('ld-on');
+      ld.removeAttribute('aria-hidden');
+      ld.classList.remove('ld--ready');
+      ld.classList.add('ld--again');
+      await frame();
+      ld.classList.remove('ld--out');
+      scrolled = scrollDown();
+      await sleep(300);
+      continue;
+    }
     ld.classList.add('ld--clap');
     // the clap, and a beat for it to land, before the crew takes the slate away
     await sleep(650);

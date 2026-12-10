@@ -100,8 +100,8 @@ function ics(evs) {
 }
 
 /* ---------- the top bar ---------------------------------------------------- */
-const SCENES = [['callsheets', '04', 'Call sheets'], ['goa', '05', 'Goa'], ['rsvp', '06', 'Reply']];
-const NAV = [['callsheets', 'Call Sheets'], ['goa', 'Goa']];
+const SCENES = [['callsheets', '04', 'Call sheet'], ['goa', '05', 'Location'], ['rsvp', '06', 'Call time confirmation']];
+const NAV = [['callsheets', 'Call Sheet'], ['goa', 'Location']];
 function bar() {
   return `<a class="bar__mark" href="#top" aria-label="Back to the start">R <i>&amp;</i> N</a>
     <nav class="bar__nav" aria-label="Scenes">${NAV.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</nav>
@@ -748,9 +748,10 @@ function opening(scrub = true) {
 }
 
 /* ---------- the opening film ---------------------------------------------- */
-// The walk from the palms to the invitation, as the couple's own film: 153 frames
-// (20 a second) the guest plays by scrolling. Phones get a portrait cut of the same film.
-const FILM = 153;
+// The couple's own film, from the clap to the invitation held up by the sea: 228 frames
+// (12 a second) the guest plays by scrolling. Phones get the film as shot (portrait); wide screens
+// get it centred, with a soft blurred copy of the same frame filling the sides.
+const FILM = 228;
 const frameUrl = (v, i) => `${BASE}img/film/${v}/${String(i + 1).padStart(3, '0')}.webp`;
 function reel() {
   const r = { v: null, imgs: [], want: 0, onFrame: null, ready: null };
