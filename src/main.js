@@ -140,7 +140,7 @@ function intro() {
       <p class="vh">A path between the palms opens onto a beach in Goa; an invitation lies on the sand, rises up to the camera and becomes this page.</p>
       <!-- the slate has already said who, where and when: the frame is left to the palms -->
       <h1 class="vh">${esc(W.couple.a)} &amp; ${esc(W.couple.b)}, ${esc(W.dates.long)}, Goa</h1>
-      <p class="film__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
+      <p class="film__cue" aria-hidden="true"><span class="film__chev"><svg class="vh" width="0" height="0"><defs><linearGradient id="cue-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6EA"/><stop offset=".55" stop-color="#F6E3C8" stop-opacity=".8"/><stop offset="1" stop-color="#F6F1EA" stop-opacity=".25"/></linearGradient></defs></svg><svg viewBox="0 0 120 40"><path d="M0 40 60 0l60 40-60-19z" fill="url(#cue-g)"/></svg><svg viewBox="0 0 120 40"><path d="M0 40 60 0l60 40-60-19z" fill="url(#cue-g)"/></svg><svg viewBox="0 0 120 40"><path d="M0 40 60 0l60 40-60-19z" fill="url(#cue-g)"/></svg></span><span class="film__say">Scroll to enter</span></p>
       <div class="title">
         <div class="title__dress" aria-hidden="true">
           <i class="title__frame"></i>
@@ -251,8 +251,8 @@ function strip(it, d, n) {
       </summary>
       <div class="call">
         <dl class="rows">
-          ${row('Call time', `<span class="t">${esc(span(it))}</span>`)}
           ${row('Location', e.venue ? `${esc(e.venue)}, ${esc(W.venue.name)}` : 'To be confirmed')}
+          ${row('Time', `<span class="t">${esc(span(it))}</span>`)}
           ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
         </dl>
         ${w ? `${forbid}<p class="call__more">${esc(w.detail)}</p>` : ''}
@@ -265,17 +265,15 @@ function strip(it, d, n) {
 function daySheet(s, d) {
   const e = EV[s.event], w = e.wardrobe;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const no = w && w.forbid ? `<p class="dsheet__no"><b>No ${esc(w.forbid.name.toLowerCase())}, please.</b> ${esc(w.forbid.reason)}</p>` : '';
+  const no = w && w.forbid ? `<p class="dsheet__no" role="note"><i style="--c:${w.forbid.hex}" aria-hidden="true"></i><span><b>No ${esc(w.forbid.name.toLowerCase())}, please.</b> ${esc(w.forbid.reason)}</span></p>` : '';
   return `<article class="dsheet" id="${e.id}" aria-labelledby="${e.id}-t">
     <h4 class="dsheet__name" id="${e.id}-t">${esc(e.name)}<span>${esc(e.kicker)}</span></h4>
     ${vibeArt(e, ' dsheet__art')}
-    <dl class="rows">
-      ${row('Location', `${esc(s.venue)}, ${esc(W.venue.name)}`)}
-      ${row('Wardrobe', w ? esc(w.line) : 'To follow')}
-    </dl>
-    ${w ? `<p class="dsheet__k">Colour palette</p>${dots(w)}${prints(w)}${no}` : ''}
+    <dl class="rows">${row('Location', `${esc(s.venue)}, ${esc(W.venue.name)}`)}</dl>
     <p class="dsheet__k dsheet__k--time">Time</p>
     <ol class="strips">${s.items.map((it) => strip(it, d, '')).join('')}</ol>
+    <dl class="rows dsheet__ward">${row('Wardrobe', w ? esc(w.line) : 'To follow')}</dl>
+    ${w ? `<p class="dsheet__k">Colour palette</p>${dots(w)}${prints(w)}${no}` : ''}
   </article>`;
 }
 
@@ -413,15 +411,18 @@ function goa() {
   </section>`;
 }
 
+// a phone number to tap (Indian mobiles, written as ten digits)
+const tel = (p) => { const d = p.replace(/\D/g, ''); return `tel:+${d.length === 10 ? `91${d}` : d}`; };
+
 /* ---------- FAQ: notes for the cast -------------------------------------------- */
 function faq() {
-  const c = W.contact;
+  const cs = W.contacts || [];
   return `<section class="scn" id="faq" aria-labelledby="faq-t">
     ${flank('leaf', 'l', '6%', { r: 8, d: 120 })}${flank('shadow', 'r', '44%', { r: -22, d: 60 })}
     <div class="wrap faq">
       <header class="faq__head" data-up>
         ${sh('—', 'faq-t', 'Good to *know*', 'sh--plain')}
-        <p class="body faq__lede">${c ? `Anything else, ask ${esc(c.name)} on <a href="https://wa.me/${c.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">WhatsApp, ${esc(c.phone)}</a>.` : 'The questions guests ask most. We’ll add to these as plans are confirmed.'}</p>
+        <p class="body faq__lede">The questions guests ask most. ${cs.length ? `Anything else, call ${cs.map((c) => `${esc(c.name)} on <a href="${tel(c.phone)}">${esc(c.phone)}</a>`).join(' or ')}.` : 'We’ll add to these as plans are confirmed.'}</p>
       </header>
       <div class="faq__list" data-up>
         ${W.faq.map((q) => `<details class="qa"><summary><span>${esc(q.q)}</span>${icon('plus')}</summary><p class="body">${md(q.a)}</p></details>`).join('')}
@@ -502,6 +503,7 @@ function credits() {
           <div><dt>Location partner</dt><dd>${esc(W.venue.name)}, Goa</dd></div>
         </dl>
         <div class="cr__and"><p class="cr__role">Special thanks</p><p class="cr__you">You, for being a part of it</p></div>
+        ${(W.contacts || []).length ? `<div class="cr__ask"><p class="cr__role">For queries contact</p><ul class="cr__nums">${W.contacts.map((c) => `<li><a href="${tel(c.phone)}">${esc(c.phone)}</a><span>${esc(c.name)}</span></li>`).join('')}</ul></div>` : ''}
         <div class="cr__end">
           <p class="cr__state" data-state></p>
           <p class="cr__links"><a href="#rsvp" data-state-link>Reply by ${esc(W.rsvp.deadline)}</a><a href="#top">Back to the start</a></p>

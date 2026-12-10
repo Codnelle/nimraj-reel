@@ -30,6 +30,7 @@ export function guide(src) {
     ...$$('.dsheet__art').map((el) => ({ el, at: PERCH.art })),
   ];
 
+  const keepClear = $$('.dsheet__no, .call__no');
   const bird = document.createElement('img');
   Object.assign(bird, { src, alt: '', className: 'guide', decoding: 'async' });
   bird.setAttribute('aria-hidden', 'true');
@@ -38,14 +39,14 @@ export function guide(src) {
 
   let x = innerWidth + 40, y = innerHeight * 0.3, w = 0, face = 1, alpha = 0, vx = 0, vy = 0, last = performance.now();
   // big enough to be noticed on a phone (it was a fingertip), and still small beside the flowers
-  const small = () => (innerWidth < 700 ? 84 : 120);
+  const small = () => (innerWidth < 700 ? 108 : 128);
   w = small();
 
   gsap.ticker.add(() => {
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000, W = innerWidth, H = innerHeight;
-    // on screen only between the opening and the credits
-    const on = intro.getBoundingClientRect().bottom < H * 0.45 && (!credits || credits.getBoundingClientRect().top > H * 0.55);
+    // on screen from the invitation card, once the film has handed over, to the last of the credits
+    const on = intro.getBoundingClientRect().bottom < H * 0.8 && (!credits || credits.getBoundingClientRect().bottom > H * 1.15);
 
     // while it is out of the film it does nothing at all
     if (!on && alpha < 0.01) { bird.style.opacity = '0'; return; }
@@ -78,12 +79,19 @@ export function guide(src) {
         // no flowers in this frame: on a desktop it waits in the corner under the bar,
         // well clear of the reading; on a phone it hovers small by the bottom corner,
         // keeping the guest company down the page
-        if (W < 900) { tw = 70; tx = W - tw - 12; ty = H - tw * (BIRD.h / BIRD.w) - 96; }
+        if (W < 900) { tw = 96; tx = W - tw - 10; ty = H - tw * (BIRD.h / BIRD.w) - 96; }
         else { tx = W - tw - 28; ty = 82; }
       }
       // never off the screen, and never under the bar at the top
       tx = clamp(tx, 6, W - tw - 6);
       ty = clamp(ty, 70, H - tw * (BIRD.h / BIRD.w) - 12);
+      // and never over a note the guest must read (no navy): it waits just above it, or below
+      const bh = tw * (BIRD.h / BIRD.w);
+      for (const el of keepClear) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > H || tx > r.right || tx + tw < r.left || ty > r.bottom || ty + bh < r.top) continue;
+        ty = r.top - bh - 6 >= 70 ? r.top - bh - 6 : r.bottom + 6;
+      }
     }
     // it flies in a gentle arc: higher while it still has ground to cover
     const far = Math.hypot(tx - x, ty - y);

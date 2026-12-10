@@ -314,8 +314,11 @@ const WEDDING = {
     wrapSub: 'See you on set.',
   },
 
-  // Who to ask. TODO: a name and a WhatsApp number from the couple; null hides the line.
-  contact: null, // e.g. { name: 'Aarav', phone: '+91 98xxxxxxx' }
+  // Who to ask: shown in the end credits, after Special thanks, and in the FAQ. An empty list hides them.
+  contacts: [
+    { name: 'Nikhila Jadhav', phone: '9820477802' },
+    { name: 'Om Adhav', phone: '8857022995' },
+  ],
 
   // Good to know. Only what is already settled; add more as the couple confirm it.
   faq: [

@@ -88,7 +88,7 @@
     }
   </style>
   <script>
-    // the slate claps once per visit; ?still (captures) skips it
+    // the first frame covers the page until it is ready; ?still (captures) skips it
     if (/[?&]still/.test(location.search)) document.documentElement.classList.add('no-ld');
     else document.documentElement.classList.add('ld-on');
   </script>
@@ -98,7 +98,6 @@
     <i class="ld__bg" aria-hidden="true"></i>
     <div class="ld__set" aria-hidden="true"><picture><source media="(max-aspect-ratio: 1/1) and (max-width: 1023px)" srcset="/img/film/m/001.webp"><img src="/img/film/d/001.webp" alt="" fetchpriority="high"></picture></div>
     <p class="vh">The slate. Producers: Dhir&rsquo;s &amp; Jadhav&rsquo;s. Cast: Rajat and Nimisha. Location: Goa. Date: 26 to 27 February 2027. Take 1.</p>
-    <p class="ld__cue" aria-hidden="true"><span>Scroll</span><i></i></p>
   </div>
   <header class="bar" id="bar"></header>
   <main id="p"></main>

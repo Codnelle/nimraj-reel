@@ -193,9 +193,17 @@ p { text-wrap: pretty; }
 .film__date span:last-child { white-space: nowrap; }
 @media (max-width: 600px) { .film__names em { display: block; font-size: 0.72em; line-height: 1.15; } .film__date span:first-of-type { display: none; } .film__date span:last-child { display: block; } }
 @media (min-width: 900px) { .film__title { bottom: 13vh; } .film__pre { font-size: 13px; } .film__names { font-size: clamp(88px, 9vw, 128px); } .film__date { font-size: 14px; } }
-.film__cue { position: absolute; z-index: 2; left: 0; right: 0; bottom: 4vh; bottom: calc(4svh + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 10px; color: var(--shell); font: 400 12px/1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase; }
-.film__cue i { width: 1px; height: 34px; background: currentColor; transform-origin: 50% 0; animation: cue 2.8s var(--ease) infinite; }
-@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: 50% 0; } 50.1% { transform-origin: 50% 100%; } 100% { transform: scaleY(0); transform-origin: 50% 100%; } }
+.film__cue { position: absolute; z-index: 2; left: 0; right: 0; bottom: 4vh; bottom: calc(4svh + 100lvh - 100svh + env(safe-area-inset-bottom, 0px)); margin: 0; display: grid; justify-items: center; gap: 14px; color: var(--shell); pointer-events: none; }
+/* the way in: three chevrons of light stacked up the path, lit one after another from the bottom,
+   so the eye follows them up the screen, the way a finger swipes */
+.film__chev { display: grid; justify-items: center; filter: drop-shadow(0 0 14px rgba(254, 215, 174, 0.8)) drop-shadow(0 2px 8px rgba(30, 34, 24, 0.45)); }
+.film__chev svg:not(.vh) { display: block; width: 104px; height: auto; margin-top: -16px; opacity: 0.5; animation: chev 2.4s var(--ease) infinite; }
+.film__chev svg:nth-of-type(2) { margin-top: 0; animation-delay: 0.5s; } /* the top one lights last */
+.film__chev svg:nth-of-type(3) { animation-delay: 0.25s; }
+@keyframes chev { 0%, 100% { opacity: 0.5; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-5px); } 60% { opacity: 0.5; transform: translateY(-5px); } }
+.film__say { display: flex; align-items: center; gap: 14px; font: 600 14px/1 var(--serif); letter-spacing: 0.3em; text-transform: uppercase; padding-left: 0.3em; text-shadow: 0 1px 10px rgba(30, 34, 24, 0.7), 0 0 2px rgba(30, 34, 24, 0.4); }
+.film__say::before, .film__say::after { content: ''; width: 34px; height: 1px; background: currentColor; opacity: 0.85; box-shadow: 0 1px 6px rgba(30, 34, 24, 0.5); }
+@media (min-width: 900px) { .film__chev svg:not(.vh) { width: 120px; } .film__say { font-size: 15px; } .film__say::before, .film__say::after { width: 64px; } }
 
 /* the card, become the page: its monogram and its words, on the paper */
 .title { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; padding: 84px 22px 40px; text-align: center; color: var(--ink); }
@@ -608,6 +616,14 @@ p { text-wrap: pretty; }
 .cr__list a { color: var(--dune); }
 .cr__and { margin-top: 15vh; }
 .cr__you { margin-top: 14px; font: italic 400 36px/1.15 var(--serif); }
+/* who to call: the numbers large enough to read and tap, each with its name under it */
+.cr__ask { margin-top: 12vh; }
+.cr__nums { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+.cr__nums li { display: grid; justify-items: center; gap: 6px; }
+.cr__nums a { display: inline-flex; align-items: center; min-height: 44px; font: 400 30px/1 var(--serif); font-variation-settings: 'opsz' 24; letter-spacing: 0.02em; color: var(--shell); text-decoration: none; border-bottom: 1px solid rgba(217, 182, 142, 0.5); }
+.cr__nums a:hover { border-color: var(--dune); }
+.cr__nums span { font: italic 300 17px/1.4 var(--read); color: rgba(246, 241, 234, 0.86); }
+@media (min-width: 900px) { .cr__nums { grid-auto-flow: column; gap: 64px; } .cr__nums a { font-size: 38px; } }
 .cr__end { margin-top: 14vh; display: grid; justify-items: center; gap: 18px; }
 .cr__state { max-width: 22em; font: italic 300 20px/1.45 var(--read); color: rgba(246, 241, 234, 0.86); }
 .cr__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; }
@@ -632,7 +648,8 @@ p { text-wrap: pretty; }
 
 /* reduced motion: stills, no drifting */
 @media (prefers-reduced-motion: reduce) {
-  .palmshade, .film__cue i, .m .wc { animation: none !important; }
+  .palmshade, .film__chev svg, .m .wc { animation: none !important; }
+  .film__chev svg:not(.vh) { opacity: 0.8; }
   .guide { display: none; }
 }
 
@@ -648,8 +665,9 @@ p { text-wrap: pretty; }
 /* the hummingbird that guides the guest down the page; the RSVP's own bird is hidden
    so the guide can land on its spot */
 .guide { position: fixed; left: 0; top: 0; z-index: 40; height: auto; opacity: 0; pointer-events: none; user-select: none; transform-origin: 50% 50%; will-change: transform;
-  /* a soft halo of paper round it, so it still reads over a photograph or a busy painting */
-  filter: drop-shadow(0 0 5px rgba(246, 241, 234, 0.95)) drop-shadow(0 10px 12px rgba(60, 45, 25, 0.16)); }
+  /* its colours a little deeper than the painting, a hairline of ink round it so it stands off the
+     paper, then a halo of paper so it still reads over a photograph, the sea or the night */
+  filter: saturate(1.35) contrast(1.08) drop-shadow(0 0 0.6px rgba(30, 34, 24, 0.75)) drop-shadow(0 0 6px rgba(246, 241, 234, 0.95)) drop-shadow(0 8px 10px rgba(30, 34, 24, 0.22)); }
 .has-guide .wc--hummingbird { visibility: hidden; }
 /* headings: each word rises on its own */
 .sh__t .w, .cr__star .w { display: inline-block; }
@@ -831,8 +849,12 @@ p { text-wrap: pretty; }
 .dsheet + .dsheet { border-top: 1px solid var(--line-2); }
 .dsheet__name { margin: 4px 0 18px; text-align: center; font: 400 34px/1.05 var(--serif); color: var(--palm); }
 .dsheet__name span { display: block; margin-top: 8px; font: italic 300 16px/1.4 var(--read); color: var(--ink-2); }
-.dsheet__no { margin: 12px 0 0; font: italic 300 15px/1.5 var(--read); color: var(--ink-2); }
-.dsheet__no b { font-style: normal; font-weight: 400; color: var(--palm); }
+/* the one rule a guest must not miss: a boxed note, the forbidden colour struck through, its words in bold */
+.dsheet__no { display: flex; gap: 14px; align-items: flex-start; margin: 18px 0 0; padding: 14px 16px; border: 1.5px solid var(--palm); background: rgba(30, 34, 24, 0.04);
+  font: 400 17px/1.5 var(--read); color: var(--ink); }
+.dsheet__no i { position: relative; flex: none; width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; background: var(--c); overflow: hidden; box-shadow: 0 0 0 1.5px var(--shell), 0 0 0 3px var(--palm); }
+.dsheet__no i::after { content: ''; position: absolute; left: -20%; right: -20%; top: 50%; height: 2.5px; margin-top: -1.25px; background: var(--shell); transform: rotate(-45deg); }
+.dsheet__no b { display: block; margin-bottom: 2px; font: 600 19px/1.3 var(--read); color: var(--palm); }
 .dsheet__k--time { margin-top: 26px; }
 .dsheet .strips { margin: 8px 0 0; }
 .dsheet .strip--minor:first-child { border-top: 1px solid var(--line); }
