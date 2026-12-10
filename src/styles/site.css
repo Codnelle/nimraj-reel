@@ -228,7 +228,7 @@ p { text-wrap: pretty; }
 .title__names em { color: var(--drift); }
 .title__when { margin-top: 18px; font: 400 12px/1.6 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--drift); }
 .title__when span:last-child { white-space: nowrap; }
-@media (max-width: 600px) { .title__names em { display: block; font-size: 0.7em; line-height: 1.2; } .title__when span:first-of-type { display: none; } .title__when span:last-child { display: block; } }
+@media (max-width: 600px) { .title__names em { display: block; margin-top: 0.14em; font-size: 0.7em; line-height: 1.2; } .title__when span:first-of-type { display: none; } .title__when span:last-child { display: block; } }
 @media (min-width: 900px) {
   .mono--title { width: 420px; }
   .title__inv { font-size: 54px; }

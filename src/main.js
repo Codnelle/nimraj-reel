@@ -48,7 +48,7 @@ const two = (n) => String(n).padStart(2, '0');
 
 /* ---------- small pieces -------------------------------------------------- */
 // the RN monogram, painted: sea-glass letters, a hummingbird and lilies (Sosh Media's watercolour)
-const monogram = (cls = '') => `<img class="mono ${cls}" src="${BASE}img/take/mono.webp" width="400" height="280" alt="" aria-hidden="true" decoding="async">`;
+const monogram = (cls = '') => `<img class="mono ${cls}" src="${BASE}img/take/mono.webp" width="386" height="286" alt="" aria-hidden="true" decoding="async">`;
 // a hairline either side of a small blush heart
 const heart = (cls = '') => `<div class="hr ${cls}" aria-hidden="true"><i></i><svg viewBox="-7 -7 14 14"><path d="M0 4.2C-7.2-1-4.6-6.8 0-3.1 4.6-6.8 7.2-1 0 4.2Z"/></svg><i></i></div>`;
 // a scene heading, set like a screenplay's: the scene number hangs in both margins
@@ -100,7 +100,7 @@ function ics(evs) {
 }
 
 /* ---------- the top bar ---------------------------------------------------- */
-const SCENES = [['callsheets', '04', 'Call sheet'], ['goa', '05', 'Location'], ['rsvp', '06', 'Call time confirmation']];
+const SCENES = [['callsheets', '01', 'Call sheet'], ['goa', '02', 'Location'], ['rsvp', '03', 'Call time confirmation']];
 const NAV = [['callsheets', 'Call Sheet'], ['goa', 'Location']];
 function bar() {
   return `<a class="bar__mark" href="#top" aria-label="Back to the start">R <i>&amp;</i> N</a>
@@ -171,10 +171,10 @@ const paint = (n, cls = '') => `<img class="wc wc--${n} ${cls}" src="${BASE}img/
 /* ---------- the countdown, under the title page ------------------------------ */
 function countdown() {
   const I = W.invitation;
-  return `<section class="scn scn--count" id="invite" aria-label="Time until the wedding">
+  return `<section class="scn scn--count" id="invite" aria-label="${esc(I.countdownLabel)}">
     <div class="wrap">
-      <div class="cd" role="timer" aria-label="Time until the wedding">
-        <p class="cd__l"><b>${esc(I.countdownLabel)}</b><span>${esc(I.countdownWhen)}</span></p>
+      <div class="cd" role="timer" aria-label="${esc(I.countdownLabel)}">
+        <p class="cd__l"><b>${esc(I.countdownLabel)}</b></p>
         <div class="cd__n">${[['d', 'Days'], ['h', 'Hours'], ['m', 'Minutes'], ['s', 'Seconds']].map(([k, l]) => `<p class="cd__u"><b data-cd="${k}">00</b><span>${l}</span></p>`).join('')}</div>
       </div>
     </div>
@@ -185,7 +185,7 @@ function countdown() {
 function interlude() {
   return `<section class="cut" aria-label="An interlude: the sea">
     <figure class="cut__ph" data-pan>${pic('sea', 'Sea-glass water running up over warm sand')}</figure>
-    <p class="cut__burn" aria-hidden="true"><span>SC. 03A</span><span>EXT. The sea · late sun</span></p>
+    <p class="cut__burn" aria-hidden="true"><span>SC. 01A</span><span>EXT. The sea · late sun</span></p>
   </section>`;
 }
 
@@ -290,7 +290,7 @@ function callSheets() {
   return `<section class="scn" id="callsheets" aria-labelledby="cs-t">
     ${flank('leaf', 'r', '1%', { r: 12, d: 120 })}${flank('shadow', 'l', '28%', { r: 20, d: 60 })}${flank('leaf', 'l', '64%', { r: -16, d: 140 })}${flank('shadow', 'r', '80%', { r: -18, d: 60 })}
     <div class="wrap">
-      ${sh('04', 'cs-t', 'Two days *by the sea*')}
+      ${sh('01', 'cs-t', 'Two days *by the sea*')}
       <div class="boards">${W.days.map(board).join('')}</div>
     </div>
   </section>`;
@@ -397,7 +397,7 @@ function goa() {
   return `<section class="scn scn--sand" id="goa" aria-labelledby="goa-t">
     ${flank('shadow', 'l', '4%', { r: 16, d: 60 })}${flank('leaf', 'r', '70%', { r: -12, d: 130 })}
     <div class="wrap">
-      ${sh('05', 'goa-t', `${v.name}, *Goa*`)}
+      ${sh('02', 'goa-t', `${v.name}, *Goa*`)}
       <div class="loc">
         ${map()}
         <a class="btn btn--inline loc__go" href="${v.mapsUrl}" target="_blank" rel="noopener">${icon('out')}<span>Open in Maps</span></a>
@@ -434,13 +434,13 @@ function rsvp() {
     ${flank('shadow', 'l', '4%', { r: 18, d: 60 })}${flank('leaf', 'r', '78%', { r: 16, d: 130 })}
     <div class="wrap rs">
       <header class="rs__head" data-up>
-        ${sh('06', 'rsvp-t', R.title)}
+        ${sh('03', 'rsvp-t', R.title)}
         <p class="body rs__by">Kindly reply by <b>${esc(R.deadline)}</b>, whether or not you can come. It takes a minute, and it helps us plan every detail of the celebration around you.</p>
       </header>
       ${paint('hummingbird')}
       <form class="slip" id="rsvp-form" novalidate data-up="self">
         ${tuck('lily', 'tr')}
-        <header class="slip__bar"><b>Call time</b><span>Confirmation</span><span class="slip__sc">SC. 08</span></header>
+        <header class="slip__bar"><b>Call time</b><span>Confirmation</span><span class="slip__sc">SC. 03</span></header>
         <div class="slip__in">
           <p class="reply__err" role="alert"></p>
           <div class="reply__body">
@@ -520,7 +520,7 @@ $('#p').innerHTML = intro() + countdown() + callSheets()
 
 // the countdown to the wedding (Goa time is in the date itself)
 (function countdown() {
-  const end = new Date(W.vows).getTime(), cells = {};
+  const end = new Date(W.celebration).getTime(), cells = {};
   $$('[data-cd]').forEach((b) => { cells[b.dataset.cd] = b; });
   const tick = () => {
     const left = Math.max(0, end - Date.now());
