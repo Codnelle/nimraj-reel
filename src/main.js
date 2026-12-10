@@ -291,11 +291,6 @@ function callSheets() {
     ${flank('leaf', 'r', '1%', { r: 12, d: 120 })}${flank('shadow', 'l', '28%', { r: 20, d: 60 })}${flank('leaf', 'l', '64%', { r: -16, d: 140 })}${flank('shadow', 'r', '80%', { r: -18, d: 60 })}
     <div class="wrap">
       ${sh('04', 'cs-t', 'Two days *by the sea*')}
-      <p class="body cs__lede" data-up="self">Tap an event for its time, its place and what to wear. All times are Goa time.</p>
-      <figure class="pano" data-pano>
-        <div class="pano__ph">${pic('table', 'A long table laid on the sand at dusk: tuberose, candles and cane chairs, the sea behind', '(min-width: 1240px) 1180px, 100vw')}</div>
-        <figcaption class="pano__burn"><span>EXT. By the sea · dusk</span></figcaption>
-      </figure>
       <div class="boards">${W.days.map(board).join('')}</div>
     </div>
   </section>`;
