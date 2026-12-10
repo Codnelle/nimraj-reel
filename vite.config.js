@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 // Preload the four Latin faces the page sets in, so they arrive before anything else
 // is fetched (the opening waits for them before it starts).
-// GitHub Pages serves the site from /nimraj/; the build is told so with --base
+// GitHub Pages serves the site from the root of nimishawedsrajat.in; the build is told so with --base=/
 let base = '/';
 const preloadFonts = {
   configResolved(c) { base = c.base; },

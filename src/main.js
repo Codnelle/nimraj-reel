@@ -27,7 +27,7 @@ import { cover } from './film.js';
 import { initRsvp, savedReply } from './rsvp.js';
 import { finishLoader } from './loader.js';
 import { guide, headings } from './life.js';
-// where the site lives (/ in dev, /nimraj/ on GitHub Pages); public files are under it
+// where the site lives (/ in dev and at nimishawedsrajat.in); public files are under it
 const BASE = import.meta.env.BASE_URL;
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);

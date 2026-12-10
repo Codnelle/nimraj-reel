@@ -8,11 +8,11 @@
   <meta name="theme-color" content="#1E2218" />
   <!-- the link preview (WhatsApp, iMessage, Instagram): absolute URLs, a JPG under 300 KB -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://codnelle.github.io/nimraj/" />
+  <meta property="og:url" content="https://nimishawedsrajat.in/" />
   <meta property="og:site_name" content="Rajat & Nimisha" />
   <meta property="og:title" content="Rajat & Nimisha · Goa, 26 & 27 February 2027" />
   <meta property="og:description" content="You are invited. Two days by the sea in Goa. Kindly reply by 10 January 2027." />
-  <meta property="og:image" content="https://codnelle.github.io/nimraj/img/share.jpg" />
+  <meta property="og:image" content="https://nimishawedsrajat.in/img/share.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -90,7 +90,12 @@
   <script>
     // the first frame covers the page until it is ready; ?still (captures) skips it
     if (/[?&]still/.test(location.search)) document.documentElement.classList.add('no-ld');
-    else document.documentElement.classList.add('ld-on');
+    else {
+      document.documentElement.classList.add('ld-on');
+      // a safety net: if the page's script never runs (a lost file, a blocked script), the cover
+      // still lifts after 8 s instead of leaving the guest on a blur
+      setTimeout(function () { var ld = document.getElementById('ld'); if (ld) { ld.classList.add('ld--out'); document.documentElement.classList.remove('ld-on'); } }, 8000);
+    }
   </script>
 </head>
 <body>
