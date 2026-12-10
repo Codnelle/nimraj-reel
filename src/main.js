@@ -294,7 +294,7 @@ function callSheets() {
       <p class="body cs__lede" data-up="self">Tap an event for its time, its place and what to wear. All times are Goa time.</p>
       <figure class="pano" data-pano>
         <div class="pano__ph">${pic('table', 'A long table laid on the sand at dusk: tuberose, candles and cane chairs, the sea behind', '(min-width: 1240px) 1180px, 100vw')}</div>
-        <figcaption class="pano__burn"><span>EXT. By the sea · dusk</span><span>Day 02</span></figcaption>
+        <figcaption class="pano__burn"><span>EXT. By the sea · dusk</span></figcaption>
       </figure>
       <div class="boards">${W.days.map(board).join('')}</div>
     </div>
