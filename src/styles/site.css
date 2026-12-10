@@ -647,7 +647,9 @@ p { text-wrap: pretty; }
    ============================================================================ */
 /* the hummingbird that guides the guest down the page; the RSVP's own bird is hidden
    so the guide can land on its spot */
-.guide { position: fixed; left: 0; top: 0; z-index: 40; height: auto; opacity: 0; pointer-events: none; user-select: none; transform-origin: 50% 50%; will-change: transform; filter: drop-shadow(0 10px 12px rgba(60, 45, 25, 0.12)); }
+.guide { position: fixed; left: 0; top: 0; z-index: 40; height: auto; opacity: 0; pointer-events: none; user-select: none; transform-origin: 50% 50%; will-change: transform;
+  /* a soft halo of paper round it, so it still reads over a photograph or a busy painting */
+  filter: drop-shadow(0 0 5px rgba(246, 241, 234, 0.95)) drop-shadow(0 10px 12px rgba(60, 45, 25, 0.16)); }
 .has-guide .wc--hummingbird { visibility: hidden; }
 /* headings: each word rises on its own */
 .sh__t .w, .cr__star .w { display: inline-block; }

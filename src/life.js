@@ -16,7 +16,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
    exactly on top of it. */
 const BIRD = { w: 840, h: 500, beak: { x: 0.935, y: 0.155 } };
 // where on each painting the bird drinks (fractions of the painting's box)
-const PERCH = { lily: [0.3, 0.32], tulips: [0.34, 0.2], jasmine: [0.32, 0.36], art: [0.86, 0.12] };
+// (a third value of -1: it hovers on the far side, facing back in. At the event paintings it
+// waits in their blank top corner, facing the picture: over the painting it was camouflaged)
+const PERCH = { lily: [0.3, 0.32], tulips: [0.34, 0.2], jasmine: [0.32, 0.36], art: [0.9, 0.06, -1] };
 
 export function guide(src) {
   const home = $('.wc--hummingbird');
@@ -35,7 +37,8 @@ export function guide(src) {
   document.documentElement.classList.add('has-guide');
 
   let x = innerWidth + 40, y = innerHeight * 0.3, w = 0, face = 1, alpha = 0, vx = 0, vy = 0, last = performance.now();
-  const small = () => (innerWidth < 700 ? 64 : 112);
+  // big enough to be noticed on a phone (it was a fingertip), and still small beside the flowers
+  const small = () => (innerWidth < 700 ? 84 : 120);
   w = small();
 
   gsap.ticker.add(() => {
@@ -48,7 +51,7 @@ export function guide(src) {
     if (!on && alpha < 0.01) { bird.style.opacity = '0'; return; }
     const hr = home.getBoundingClientRect();
     const landing = hr.top < H * 0.8 && hr.bottom > H * 0.05;
-    let tx, ty, tw;
+    let tx, ty, tw, rest = 1;
     if (landing) {
       tx = hr.left; ty = hr.top; tw = hr.width;
     } else {
@@ -63,14 +66,24 @@ export function guide(src) {
       }
       if (best) {
         const px = best.r.left + best.r.width * best.at[0], py = best.r.top + best.r.height * best.at[1];
-        tx = px - BIRD.beak.x * tw; ty = py - BIRD.beak.y * tw * (BIRD.h / BIRD.w);
+        ty = py - BIRD.beak.y * tw * (BIRD.h / BIRD.w);
+        // facing left it is mirrored, and the beak is at the image's left
+        const right = () => { rest = 1; tx = px - BIRD.beak.x * tw; };
+        const left = () => { rest = -1; tx = px - (1 - BIRD.beak.x) * tw; };
+        if (best.at[2] === -1) { left(); if (tx + tw > W - 6) right(); }
+        // a flower at the left edge of a phone: it would hover off the screen, so it comes
+        // round to the flower's other side
+        else { right(); if (tx < 8) left(); }
       } else {
         // no flowers in this frame: on a desktop it waits in the corner under the bar,
         // well clear of the reading; on a phone it hovers small by the bottom corner,
         // keeping the guest company down the page
-        if (W < 900) { tw = 46; tx = W - tw - 10; ty = H - tw * (BIRD.h / BIRD.w) - 96; }
+        if (W < 900) { tw = 70; tx = W - tw - 12; ty = H - tw * (BIRD.h / BIRD.w) - 96; }
         else { tx = W - tw - 28; ty = 82; }
       }
+      // never off the screen, and never under the bar at the top
+      tx = clamp(tx, 6, W - tw - 6);
+      ty = clamp(ty, 70, H - tw * (BIRD.h / BIRD.w) - 12);
     }
     // it flies in a gentle arc: higher while it still has ground to cover
     const far = Math.hypot(tx - x, ty - y);
@@ -81,7 +94,7 @@ export function guide(src) {
     vx = lerp(vx, (nx - x) / Math.max(dt, 1e-3), 0.2); vy = lerp(vy, (ny - y) / Math.max(dt, 1e-3), 0.2);
     x = nx; y = ny; w = lerp(w, tw, 1 - Math.pow(0.04, dt));
     if (!landing && Math.abs(vx) > 60) face = vx < 0 ? -1 : 1;
-    else if (landing || far < 20) face = 1;
+    else if (landing || far < 20) face = landing ? 1 : rest;
     alpha = lerp(alpha, on ? 1 : 0, 1 - Math.pow(0.02, dt));
     if (!on && alpha < 0.01) { x = tx; y = ty; } // it re-enters from where it is wanted
 
